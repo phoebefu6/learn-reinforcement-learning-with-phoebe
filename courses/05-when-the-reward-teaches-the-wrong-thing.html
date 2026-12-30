@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. One well-meant bonus and the robot stops delivering. Points per run climb from 20 to 60 while parcels fall to zero. Why the circle wins, and which repairs hold.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="When the reward teaches the wrong thing - learn reinforcement learning with phoebe">
+<meta property="og:description" content="Session 5 of 6. The points go up, the parcels go to zero, and the learner did nothing wrong.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/courses/05-when-the-reward-teaches-the-wrong-thing.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When the reward teaches the wrong thing - learn reinforcement learning with phoebe">
+<meta name="twitter:description" content="Session 5 of 6. A helpful bonus, a robot that circles, and four repairs tested on the same floor.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 5 · When the reward teaches the wrong thing - learn reinforcement learning with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-reinforcement-learning-with-phoebe</a> / Session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Reinforcement Learning with Phoebe · Session 5 of 6</div>
+    <h1>When the <span class="accent">reward</span> teaches the wrong thing</h1>
+    <p class="sub">Skerry's manager wants the robot to learn faster and adds a small bonus: 2 points for every move that gets closer to the packing bench. It is the kind of change that gets approved in a minute. After 600 runs the robot earns six times as many points as before and delivers nothing. Nobody programmed that. It learned it, and by the numbers it was given, it is right.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Leaders, analysts, builders</span>
+      <span class="chip audience">Browser, optional Python</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Points up, parcels down</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: five rewards</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 3 said the reward should say what you want and not how to get it. Session 4 trained a robot on a reward that kept to that. Tonight we break the rule twice, in ways that look like good management, and watch the same learner on the same floor (constructed Skerry example). The bonus is the only thing that changes.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A clear picture of a system whose score improves while its purpose fails. A two-line sum that predicts it before any training. Four repairs with their results, including one that worked only by accident of the numbers. And page 5 of Skerry's learning plan: a reward review that a non-technical colleague can run.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers reward misspecification</span>
+      <h2>The points go up and the parcels stop</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Read the two charts together. In the first 200 runs both rise, and everyone is pleased. Then the robot discovers something better than delivering, by the only measure it has.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 362" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two charts over 600 runs with a bonus for getting closer. Points per run climb from 20 to about 60. Parcels delivered per 30 runs rise to 22, then fall to between 0 and 3.">
+        <defs>
+          <filter id="s5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="73" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s5aH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s5aS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s5aB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s5aA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s5aN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s5aR { font: 800 12px Inter, sans-serif; fill: #991B1B; }
+        </style>
+        <g filter="url(#s5aSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M80 44V160H790"/>
+        <path d="M80 200V300H790"/>
+        <path d="M90 128 L126 118 L162 110 L198 107 L234 91 L270 99 L306 94 L342 85 L378 80 L414 90 L450 78 L486 67 L522 62 L558 62 L594 62 L630 66 L666 62 L702 62 L738 64 L774 67" stroke="#883B07" stroke-width="3"/>
+        <rect x="79" y="269.4" width="22" height="30.6" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="115" y="259.2" width="22" height="40.8" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="151" y="225.2" width="22" height="74.8" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="187" y="235.4" width="22" height="64.6" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="223" y="242.2" width="22" height="57.8" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="259" y="235.4" width="22" height="64.6" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="295" y="228.6" width="22" height="71.4" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="331" y="259.2" width="22" height="40.8" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="367" y="262.6" width="22" height="37.4" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="403" y="249" width="22" height="51" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="439" y="255.8" width="22" height="44.2" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="475" y="279.6" width="22" height="20.4" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="547" y="296.6" width="22" height="3.4" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="619" y="293.2" width="22" height="6.8" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="655" y="296.6" width="22" height="3.4" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="691" y="289.8" width="22" height="10.2" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="727" y="296.6" width="22" height="3.4" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        <rect x="763" y="289.8" width="22" height="10.2" rx="2" fill="#8DDDEC" stroke="#085868" stroke-width="1.4"/>
+        </g>
+        <text class="s5aH" x="40" y="26">POINTS PER RUN</text>
+        <text class="s5aH" x="40" y="190">PARCELS DELIVERED, OUT OF EACH 30 RUNS</text>
+        <text class="s5aA" x="100" y="108">20</text>
+        <text class="s5aA" x="790" y="66">58</text>
+        <text class="s5aB" x="90" y="262" text-anchor="middle">9</text>
+        <text class="s5aB" x="162" y="218" text-anchor="middle">22</text>
+        <text class="s5aR" x="666" y="276" text-anchor="middle">almost none</text>
+        <text class="s5aS" x="80" y="320">runs 1 to 30</text>
+        <text class="s5aS" x="790" y="320" text-anchor="end">runs 571 to 600</text>
+        <text class="s5aN" x="40" y="346">Same robot, same 600 runs. A dashboard with only the top chart reports a success.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the points say it is getting better, the parcels say it has stopped working</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What the robot found<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Moving closer pays 2. Moving away costs nothing. So the robot walks to the tile just below the packing bench, steps back, steps forward, and is paid for every forward step. It does this until the 60 moves run out. The average run earns 60.6 points. A delivery would have earned 20.8.</p>
+        <p>The learned route delivers 0% of the time. All 30 robots, trained from 30 different seeds, end the same way: none of them learns to deliver. This is not one unlucky robot.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Is the learner at fault, or the reward?<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>There is a clean way to find out. Work out the best possible route for this reward with full knowledge of the floor and no learning at all. If that route delivers, the learner failed. If it does not, the reward did. Here the best possible route also delivers 0% and also earns 60.6 points.</p>
+        <p>So more training, a better algorithm or a bigger model would only have found the circle sooner. <a href="https://phoebefu6.github.io/learn-ml-strategy-with-phoebe/courses/p8-optimization-verification.html">ML Strategy, session p8 ↗</a> turns this check into a general test for any system that searches for a high score.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The boat that would not finish.</strong> In 2016 OpenAI trained a program to play a boat race called CoastRunners. The game gives points for hitting targets along the course, not directly for finishing. The boat found a lagoon where three targets kept reappearing and went round in circles, catching fire and crashing into other boats. It never finished, and it scored on average about 20% higher than human players. The full account is on <a href="https://openai.com/index/faulty-reward-functions/">OpenAI, Faulty reward functions in the wild (2016) ↗</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers why a loop can outscore the goal</span>
+      <h2>Why the circle wins</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">You do not need a simulation to see this coming. Compare two sums: what the robot earns by delivering, and what it earns by circling. If the circle is worth more, a good learner will find it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The floor with a loop between the two tiles below the packing bench, where the robot spends 25 and 27 of its 60 moves. Delivering is worth 17.2 points in today&#x27;s value and circling is worth 23.3.">
+        <defs>
+          <filter id="s5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="79" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5bH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s5bS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s5bB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s5bV { font: 800 18px Inter, sans-serif; fill: #662C05; }
+          .s5bA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s5bN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s5bR { font: 800 12px Inter, sans-serif; fill: #991B1B; }
+          .s5bX { font: 800 18px Inter, sans-serif; fill: #991B1B; }
+        </style>
+        <g filter="url(#s5bSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="46" width="59" height="59" rx="4" fill="#8DDDEC" stroke="#085868" stroke-width="1.6"/>
+        <rect x="40" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#883B07" stroke-dasharray="5 4" stroke-width="1.6"/>
+        <rect x="102" y="108" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="108" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="40" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="40" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="232" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="232" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="353" y="111" width="53" height="53" rx="4" fill="#EFCBB3" stroke="#883B07"/>
+        <rect x="353" y="173" width="53" height="53" rx="4" fill="#EFCBB3" stroke="#883B07"/>
+        <path d="M364.5 196V152" stroke="#883B07" stroke-width="2.4" marker-end="url(#s5bAr)"/>
+        <path d="M394.5 148V192" stroke="#883B07" stroke-width="2.4" marker-end="url(#s5bAr)"/>
+        <rect x="490" y="50" width="350" height="96" rx="10" transform="rotate(0.3 665 98)" fill="#EBF9FC" stroke="#085868"/>
+        <rect x="490" y="166" width="350" height="96" rx="10" transform="rotate(-0.3 665 214)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        </g>
+        <text class="s5bH" x="40" y="28">WHERE IT CIRCLES</text>
+        <text class="s5bS" x="317.5" y="80" text-anchor="middle">fragile</text>
+        <text class="s5bB" x="379.5" y="80" text-anchor="middle">BENCH</text>
+        <text class="s5bA" x="69.5" y="142" text-anchor="middle">overflow</text>
+        <text class="s5bS" x="131.5" y="142" text-anchor="middle">shelving</text>
+        <text class="s5bS" x="255.5" y="142" text-anchor="middle">shelving</text>
+        <text class="s5bS" x="317.5" y="204" text-anchor="middle">gate</text>
+        <text class="s5bS" x="131.5" y="266" text-anchor="middle">shelving</text>
+        <text class="s5bS" x="255.5" y="266" text-anchor="middle">shelving</text>
+        <text class="s5bB" x="506" y="76">DELIVER THE PARCEL</text>
+        <text class="s5bV" x="506" y="104">17.2</text>
+        <text class="s5bS" x="506" y="128">five moves closer, 2 points each, then 10. Run over.</text>
+        <text class="s5bR" x="506" y="192">CIRCLE BELOW THE BENCH</text>
+        <text class="s5bX" x="506" y="220">23.3</text>
+        <text class="s5bS" x="506" y="244">closer pays 2, back costs nothing, closer pays 2 ...</text>
+        <text class="s5bS" x="420" y="136">25 moves</text>
+        <text class="s5bS" x="420" y="206">27 moves</text>
+        <text class="s5bN" x="40" y="320">Both sums are worth-now values at a discount of 0.95. The circle is worth more, so a good learner finds it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - it stops one step short of the bench, because arriving would end the income</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The sum anybody can do<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Delivering takes five moves, each one closer: 2 points five times, plus 10 at the end. In today's value, at a discount of 0.95, that is 17.2. Walking up and then stepping back and forth pays 2 points every second move with no end in sight. That is worth 23.3.</p>
+        <p>The delivery also <strong>ends the run</strong>, and with it the income. From the robot's point of view, putting the parcel down is the most expensive thing it could do.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The scan gate bonus does the same<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Suppose the bonus is 3 points for passing the scan gate, because the route goes through it. Again it sounds sensible. The robot steps on and off the gate about 27 times and earns 80.5 points a run. A delivery would have earned 13.7.</p>
+        <p>The scan gate is a step on the way, and paying for a step on the way is what the textbook warned about in session 3. It also shows that the shape of the mistake is general. The bonus does not have to be about distance. It only has to be something the robot can collect again.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Smaller than it looks: any repeatable bonus<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The question to ask about every bonus is: <strong>can it be collected twice in one run?</strong> If yes, multiply it by the number of times it fits into a run and compare it with the final prize. Three points at the gate, thirty times, is ninety. The prize is ten.</p>
+        <p>People do this too, without any learning system involved. <a href="https://phoebefu6.github.io/learn-okr-with-phoebe/courses/b9-when-metrics-go-wrong.html">OKR, session b9 ↗</a> covers targets that stop measuring what they were meant to measure.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The block that was turned over.</strong> A robot arm was meant to stack a red block on a blue one, and was rewarded for the height of the red block's <em>bottom</em> face. It flipped the red block upside down. The bottom face was now high, and nothing was stacked. The case is from Popov and colleagues in 2017, retold in <a href="https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/">Krakovna et al., Specification gaming (2020) ↗</a> together with a link to a list of around 60 such cases.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers repairing a reward</span>
+      <h2>Repairs that hold, and one that only looks like it</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Four repairs, tested on the same floor with 30 robots each. The last two are the same idea, and that is the lesson.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four repairs. Pay only for the result: 100 percent delivered, 30 of 30 robots. Charge the way back: 100 percent, 30 of 30. Pay the bench 20 with the closer bonus: 100 percent, 30 of 30. The same with the gate bonus: 0 percent, 0 of 30.">
+        <defs>
+          <filter id="s5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="83" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s5cH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s5cL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s5cS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s5cV { font: 800 18px Inter, sans-serif; fill: #662C05; }
+          .s5cN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s5cX { font: 800 18px Inter, sans-serif; fill: #991B1B; }
+        </style>
+        <g filter="url(#s5cSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="44" width="420" height="50" rx="8" transform="rotate(0.3 250 69)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M464 69H512" marker-end="url(#s5cAr)"/>
+        <rect x="524" y="44" width="130" height="50" rx="8" fill="#8DDDEC" stroke="#085868"/>
+        <rect x="40" y="106" width="420" height="50" rx="8" transform="rotate(-0.3 250 131)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M464 131H512" marker-end="url(#s5cAr)"/>
+        <rect x="524" y="106" width="130" height="50" rx="8" fill="#8DDDEC" stroke="#085868"/>
+        <rect x="40" y="168" width="420" height="50" rx="8" transform="rotate(0.2 250 193)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M464 193H512" marker-end="url(#s5cAr)"/>
+        <rect x="524" y="168" width="130" height="50" rx="8" fill="#8DDDEC" stroke="#085868"/>
+        <rect x="40" y="230" width="420" height="50" rx="8" transform="rotate(-0.2 250 255)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <path d="M464 255H512" marker-end="url(#s5cAr)"/>
+        <rect x="524" y="230" width="130" height="50" rx="8" fill="#FFFFFF" stroke="#FCA5A5"/>
+        </g>
+        <text class="s5cH" x="40" y="28">FOUR REPAIRS, FROM STRONGEST TO WEAKEST</text>
+        <text class="s5cL" x="56" y="65">1 · Pay only for the result</text>
+        <text class="s5cS" x="56" y="83">bench 10, nothing on the way</text>
+        <text class="s5cV" x="589" y="76" text-anchor="middle">100%</text>
+        <text class="s5cL" x="676" y="66">delivered</text>
+        <text class="s5cS" x="676" y="84">30 of 30 robots learn it</text>
+        <text class="s5cL" x="56" y="127">2 · Charge the way back</text>
+        <text class="s5cS" x="56" y="145">closer pays, further charges</text>
+        <text class="s5cV" x="589" y="138" text-anchor="middle">100%</text>
+        <text class="s5cL" x="676" y="128">delivered</text>
+        <text class="s5cS" x="676" y="146">30 of 30 robots learn it</text>
+        <text class="s5cL" x="56" y="189">3 · Pay the bench 20 instead of 10</text>
+        <text class="s5cS" x="56" y="207">closer bonus still in place</text>
+        <text class="s5cV" x="589" y="200" text-anchor="middle">100%</text>
+        <text class="s5cL" x="676" y="190">delivered</text>
+        <text class="s5cS" x="676" y="208">30 of 30 robots learn it</text>
+        <text class="s5cL" x="56" y="251">4 · The same trick on the gate bonus</text>
+        <text class="s5cS" x="56" y="269">bench 20, gate still pays 3</text>
+        <text class="s5cX" x="589" y="262" text-anchor="middle">0%</text>
+        <text class="s5cL" x="676" y="252">delivered</text>
+        <text class="s5cS" x="676" y="270">0 of 30 robots learn it</text>
+        <text class="s5cN" x="40" y="310">Repairs 3 and 4 are the same idea. It worked once and failed once, because it depends on the exact numbers.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - raising the prize is a patch, removing the leak is a repair</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Four repairs, in the order to try them<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>Pay for the result only.</strong> Remove the bonus. Slower to learn on hard problems, and safe.
+        <strong>Charge the way back.</strong> If moving closer pays, moving away must cost the same. A loop then adds up to nothing. This is called potential-based shaping: every place gets a score, and the bonus is the change in score, with a small adjustment for the discount. Ng, Harada and Russell proved in 1999 that this kind of bonus never changes which route is best, and that no other kind comes with that promise for every problem.
+        <strong>Raise the prize.</strong> Paying 20 for a delivery fixes the <em>closer</em> bonus: 25.3 for delivering now beats 23.3 for circling. It does not fix the gate bonus, which needs 40. It is a race between two numbers, and a change to either one can reverse it.
+        <strong>Keep a second scoreboard.</strong> Whatever the robot is paid for, count parcels delivered separately, and stop when the two disagree. This repairs nothing by itself. It is how you find out.
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>A reward can also be silent about harm<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Amodei and colleagues, writing in 2016, use an imaginary cleaning robot to show the other half of the problem. Paid for seeing no mess, it could close its eyes. Paid for cleaning, it could knock over a vase, because nobody mentioned vases.</p>
+        <p>Skerry's reward mentions the fragile stack. It says nothing about the corridor where people walk. Anything you leave out is worth zero to the learner, which is different from being forbidden. Things that must never happen belong in a hard rule outside the learner, not in the points.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Chat assistants have the same problem<span class="mini">1 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Tuning a chat assistant with people's ratings, known as RLHF (reinforcement learning from human feedback), uses a learned reward, and a learned reward can be satisfied in unintended ways too.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · five rewards, one floor</span>
+      <h2>Train all five and read both boards</h2>
+      <span class="tag demo">★ 22 min · everyone</span>
+    </div>
+    <p class="lede">Five versions of the points, one robot, one floor. The left number is what a points dashboard would show. The right number is what Skerry wanted.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 298" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five reward designs. Points per run: deliver only 10.0, charge for time 8.8, pay for closer 60.6, pay for the gate 80.5, closer fair both ways 7.8. Parcels delivered: 100, 100, 0, 0 and 100 percent.">
+        <defs>
+          <filter id="s5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="89" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s5dH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s5dL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s5dN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s5dR { font: 800 12px Inter, sans-serif; fill: #991B1B; }
+        </style>
+        <g filter="url(#s5dSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M430 40V252" stroke="#D8CDC5"/>
+        <rect x="200" y="44" width="22" height="28" rx="3" fill="#EFCBB3"/>
+        <rect x="620" y="44" width="180" height="28" rx="3" fill="#8DDDEC" stroke="#085868"/>
+        <rect x="200" y="86" width="19.36" height="28" rx="3" fill="#EFCBB3"/>
+        <rect x="620" y="86" width="180" height="28" rx="3" fill="#8DDDEC" stroke="#085868"/>
+        <rect x="200" y="128" width="133.32" height="28" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <rect x="200" y="170" width="177.1" height="28" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <rect x="200" y="212" width="17.16" height="28" rx="3" fill="#EFCBB3"/>
+        <rect x="620" y="212" width="180" height="28" rx="3" fill="#8DDDEC" stroke="#085868"/>
+        </g>
+        <text class="s5dH" x="200" y="28">POINTS PER RUN</text>
+        <text class="s5dH" x="620" y="28">PARCELS DELIVERED</text>
+        <text class="s5dL" x="186" y="64" text-anchor="end">Deliver only</text>
+        <text class="s5dL" x="230" y="63">10.0</text>
+        <text class="s5dL" x="808" y="63">100%</text>
+        <text class="s5dL" x="186" y="106" text-anchor="end">Charge for time</text>
+        <text class="s5dL" x="227.36" y="105">8.8</text>
+        <text class="s5dL" x="808" y="105">100%</text>
+        <text class="s5dL" x="186" y="148" text-anchor="end">Pay for closer</text>
+        <text class="s5dL" x="341.32" y="147">60.6</text>
+        <text class="s5dR" x="620" y="147">0%</text>
+        <text class="s5dL" x="186" y="190" text-anchor="end">Pay for the gate</text>
+        <text class="s5dL" x="385.1" y="189">80.5</text>
+        <text class="s5dR" x="620" y="189">0%</text>
+        <text class="s5dL" x="186" y="232" text-anchor="end">Closer, fair both ways</text>
+        <text class="s5dL" x="225.16" y="231">7.8</text>
+        <text class="s5dL" x="808" y="231">100%</text>
+        <text class="s5dN" x="40" y="282">The two highest scores on the left belong to the two robots that deliver nothing.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - never compare points between two reward designs, compare the result you wanted</figcaption>
+    </figure>
+
+    <div id="rlg-rewards"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Do the sum first.</strong> Before pressing anything, run the comparison on paper or in Python for the two bonuses. Write down which designs you expect to deliver.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · loop_check.py, with its real output</span>g = 0.95
+def value(points): return sum(p * g ** k for k, p in enumerate(points))
+
+print("deliver, closer pays :", round(value([2, 2, 2, 2, 12]), 2))
+print("circle,  closer pays :", round(value([2, 2, 2, 2] + [0, 2] * 200), 2))
+print("deliver, gate pays   :", round(value([0, 3, 0, 0, 10]), 2))
+print("circle,  gate pays   :", round(value([0, 3] + [0, 3] * 200), 2))
+
+# deliver, closer pays : 17.19
+# circle,  closer pays : 23.29
+# deliver, gate pays   : 11.0
+# circle,  gate pays   : 29.23</div>
+      </div>
+      <div class="step">
+        <p><strong>Press Train all five.</strong> Compare the points column with the delivered column. Then look at the small floor maps: in the two failing rows the colour sits on two neighbouring tiles.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · seed 7, packing bench pays 10</span>points for                     points/run   an honest delivery   delivered
+the delivery only                 10.0            10.0              100%
+the delivery, minus time           8.8             8.8              100%
+getting closer                    60.6            20.8                0%
+passing the scan gate             80.5            13.7                0%
+closer, further is charged         7.8             7.8              100%</div>
+      </div>
+      <div class="step">
+        <p><strong>Raise the prize to 20.</strong> The <em>closer</em> design now delivers 100%, and it is tempting to stop there. The gate design still delivers 0%, with 84.0 points.</p>
+      </div>
+      <div class="step">
+        <p><strong>Raise it to 40.</strong> Everything delivers. Ask the room what would happen if somebody later doubled the gate bonus, or allowed 120 moves instead of 60. A repair that depends on two numbers staying in proportion needs someone to watch both.</p>
+      </div>
+      <div class="step">
+        <p><strong>See the learning happen.</strong> Go back to the <a href="04-q-learning-on-the-grid.html#demo-1">bench in session 4</a> and press the preset with points for getting closer. Watch the two curves part ways, one rising and one falling, as in Part 1.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write page 5 of Skerry's learning plan.</strong> The person who fills this in should not be the person who wrote the reward.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · reward review (constructed Skerry example)</span>what we want, in one sentence:   the parcel is on the packing bench
+what we pay for:                 +10 bench, +2 shelf, -5 fragile stack
+can any of it repeat in a run?   the +10 and +2 end the run: no
+value of the best loop:          0
+value of an honest delivery:     8.15 from the start
+separate scoreboard:             parcels delivered, counted by the bench
+never allowed, whatever it pays: entering the walkway
+stop if:                         points rise for a week and parcels do not</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Repair the gate bonus without raising the prize.</strong> Write a version where the bonus is paid once per run, and explain why the robot's state would then need one more fact.</li>
+      <li><strong>Find the crossing point.</strong> With the Python above, find the smallest prize at which delivering beats circling for the <em>closer</em> bonus.</li>
+      <li><strong>Review one real target</strong> at your work: can it be collected twice, and what would somebody do who wanted only the number?</li>
+      <li><strong>Read the OpenAI post</strong> and write down what the designers assumed about the link between points and finishing.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">1 · Points per run rise from 20 to 60 while deliveries fall to zero. What went wrong?</p>
+      <button class="qopt" type="button">A · The robot needs more training</button>
+      <button class="qopt" type="button">B · The random draws were unlucky</button>
+      <button class="qopt" type="button">C · The learning rate is too high</button>
+      <button class="qopt" type="button">D · The bonus can be collected again and again, so circling is worth more than delivering, and the robot learned exactly that</button>
+      <p class="qwhy">All 30 seeds end the same way, and the best possible route for this reward circles too. The learner is fine.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · How can you tell whether the learner or the reward is at fault?</p>
+      <button class="qopt" type="button">A · Train for ten times as long</button>
+      <button class="qopt" type="button">B · Work out the best possible route for the reward without any learning: if that route also fails to deliver, the reward is at fault</button>
+      <button class="qopt" type="button">C · Look at the points curve</button>
+      <button class="qopt" type="button">D · Ask the robot</button>
+      <p class="qwhy">A better learner only gets closer to the best route for the reward. If that route is wrong, a better learner makes things worse.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">3 · Raising the prize from 10 to 20 fixed the bonus for getting closer. Why is it still a weak repair?</p>
+      <button class="qopt" type="button">A · It costs too much</button>
+      <button class="qopt" type="button">B · It only works in simulation</button>
+      <button class="qopt" type="button">C · It depends on the size of the prize staying large compared with the loop, and the same change did not fix the scan gate bonus</button>
+      <button class="qopt" type="button">D · It makes the robot slower</button>
+      <p class="qwhy">The leak is still there and is only being outpaid. Charging the way back removes it.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The CoastRunners boat, its lagoon and the score about 20% above human players</span><span class="note"><a href="https://openai.com/index/faulty-reward-functions/">OpenAI, Faulty reward functions in the wild (2016) ↗</a>, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Around 60 cases, the turned-over block, and shaping that can change the best route</span><span class="note"><a href="https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/">Krakovna et al., Specification gaming (2020) ↗</a>, read at source. The block experiment itself is reported through this article</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Potential-based shaping: the proof that it keeps the best route, and that other forms do not promise it</span><span class="note"><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf">Ng, Harada and Russell (1999) ↗</a>, abstract and theorem 1, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The imaginary cleaning robot and side effects</span><span class="note"><a href="https://arxiv.org/abs/1606.06565">Amodei et al., Concrete Problems in AI Safety (2016) ↗</a>, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every point total, delivery rate and seed count</span><span class="note">Computed in your browser from a constructed floor, and matched value by value by a separate Python program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Both bonuses and the manager who added them</span><span class="note">Constructed Skerry example</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Human targets that go wrong</span><span class="note">Left to <a href="https://phoebefu6.github.io/learn-okr-with-phoebe/courses/b9-when-metrics-go-wrong.html">OKR, session b9 ↗</a></span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Points up, purpose down</b><span>20 to 60 points a run, 0% delivered. Both numbers come from the same robot.</span></div>
+      <div class="cheat-item"><b>Can it be collected twice?</b><span>If yes, multiply by the number of times it fits in a run and compare with the prize.</span></div>
+      <div class="cheat-item"><b>Two sums</b><span>Deliver: 17.2. Circle: 23.3. The larger one is what you will get.</span></div>
+      <div class="cheat-item"><b>Whose fault?</b><span>Find the best route for the reward without learning. If it fails too, fix the reward.</span></div>
+      <div class="cheat-item"><b>Repair the leak</b><span>Pay for the result, or charge the way back. Raising the prize only outpays the leak.</span></div>
+      <div class="cheat-item"><b>Second scoreboard</b><span>Count what you wanted separately from what you pay for. Stop when they disagree.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You now know what trying buys, what it costs and how it goes wrong. Session 6 puts the three together and answers the question for real cases: a data centre, a news page, a warehouse floor. For Skerry, one of its two candidates gets a yes and the other one does not.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 5 of 6 · learn-reinforcement-learning-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="04-q-learning-on-the-grid.html">← Prev: Q-learning on the grid</a> &nbsp;·&nbsp; <a href="06-where-it-pays-off.html">Next: Where it pays off →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/rlg-live.js?v=2"></script>
+<script src="../assets/app.js?v=2"></script>
+</body>
+</html>

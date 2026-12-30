@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. Some systems can only learn what works by trying it. What makes that different from learning from examples, why every try has a price, and a 20-parcel exercise where you are the learner.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Try, or use what you know - learn reinforcement learning with phoebe">
+<meta property="og:description" content="Session 1 of 6. You are the learner: 20 parcels, 3 corridors. Two tries each beats never trying and beats trying six times.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/courses/01-try-or-use-what-you-know.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Try, or use what you know - learn reinforcement learning with phoebe">
+<meta name="twitter:description" content="Session 1 of 6. Why some systems have to learn by trying, and what each try costs.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 1 · Try, or use what you know - learn reinforcement learning with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-reinforcement-learning-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Reinforcement Learning with Phoebe · Session 1 of 6</div>
+    <h1>Try, or use what you <span class="accent">know</span></h1>
+    <p class="sub">Most machine learning copies answers that somebody already wrote down. Some problems have no answers to copy. A robot on a new floor, or a shop with four offers and no sales history, can only learn what works by choosing something and seeing what happens. That is learning by trying. It is powerful, and it is never free: every try you spend finding out is a try you did not spend on the best thing you already knew.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Leaders, analysts, builders</span>
+      <span class="chip audience">No code needed</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · What trying is, and what it costs</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: you are the learner</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">One question runs through all six sessions: <strong>when should a system learn by trying, and what does the trying cost?</strong> The running case is Skerry, a constructed parcel warehouse. A small robot carries parcels across Skerry's floor, and Skerry's app chooses which offer to show each visitor. Both could learn by trying. By session 6 you will have an answer for each of them, and the two answers are different.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A plain test for whether a problem needs trying at all, a feel for the two ways to get it wrong (settling too early, exploring too long), and page 1 of Skerry's learning plan: a trying card that states what is tried, what a bad try costs and when to stop.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers learning from examples against learning by trying</span>
+      <h2>Nobody hands it the right answer</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Picture two new colleagues. One gets a folder of past parcels with the right tray written on each. The other gets a parcel, a floor, and a score at the end of the day. The first can copy. The second has to choose, watch, and remember.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 304" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels. Left: three parcels, each with the right tray written beside it, so a model can copy the answers. Right: a robot acts on a floor and gets back points and a new situation, and nobody tells it which action would have been best.">
+        <defs>
+          <filter id="s1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <pattern id="s1aHc" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#883B07" stroke-width="1" opacity=".5"/></pattern>
+          <marker id="s1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1aH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s1aL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s1aS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s1aB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s1aA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s1aN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s1aM { font: 600 11.5px Inter, sans-serif; fill: #241A14; }
+        </style>
+        <g filter="url(#s1aSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="50" width="360" height="210" rx="12" transform="rotate(-0.3 220 155)" fill="#FCF5F0" stroke="#D8CDC5"/>
+        <rect x="480" y="50" width="360" height="210" rx="12" transform="rotate(0.3 660 155)" fill="#EBF9FC" stroke="#085868"/>
+        <rect x="64" y="92" width="150" height="32" rx="5" transform="rotate(-1 139 108)" fill="#FFFFFF"/>
+        <rect x="270" y="92" width="106" height="32" rx="5" transform="rotate(0.8 323 108)" fill="#EFCBB3"/>
+        <path d="M220 108H262" marker-end="url(#s1aAr)"/>
+        <rect x="64" y="136" width="150" height="32" rx="5" transform="rotate(0.8 139 152)" fill="#FFFFFF"/>
+        <rect x="270" y="136" width="106" height="32" rx="5" transform="rotate(-0.6 323 152)" fill="#EFCBB3"/>
+        <path d="M220 152H262" marker-end="url(#s1aAr)"/>
+        <rect x="64" y="180" width="150" height="32" rx="5" transform="rotate(-0.6 139 196)" fill="#FFFFFF"/>
+        <rect x="270" y="180" width="106" height="32" rx="5" transform="rotate(1 323 196)" fill="#EFCBB3"/>
+        <path d="M220 196H262" marker-end="url(#s1aAr)"/>
+        <g transform="translate(560 150) scale(1.5)"><rect x="-15" y="-12" width="30" height="24" rx="6" fill="#8DDDEC"/><path d="M-9 17h4M5 17h4M0 -12v-7"/><circle cx="-6" cy="-1" r="2" fill="#241A14"/><circle cx="6" cy="-1" r="2" fill="#241A14"/></g>
+        <rect x="700" y="108" width="104" height="84" rx="8" transform="rotate(0.6 752 150)" fill="url(#s1aHc)"/>
+        <path d="M592 128C620 100 660 100 692 118" marker-end="url(#s1aAr)"/>
+        <path d="M694 184C660 204 622 200 592 172" stroke="#085868" marker-end="url(#s1aAr)"/>
+        </g>
+        <text class="s1aH" x="40" y="30">LEARNING FROM EXAMPLES</text>
+        <text class="s1aH" x="480" y="30">LEARNING BY TRYING</text>
+        <text class="s1aM" x="76" y="112">parcel, 2 kg, soft</text>
+        <text class="s1aM" x="76" y="156">parcel, 9 kg, box</text>
+        <text class="s1aM" x="76" y="200">parcel, 1 kg, tube</text>
+        <text class="s1aM" x="323" y="112" text-anchor="middle">tray A</text>
+        <text class="s1aM" x="323" y="156" text-anchor="middle">tray C</text>
+        <text class="s1aM" x="323" y="200" text-anchor="middle">tray B</text>
+        <text class="s1aS" x="64" y="244">someone wrote the right answer beside every case</text>
+        <text class="s1aA" x="640" y="94" text-anchor="middle">an action</text>
+        <text class="s1aL" x="752" y="146" text-anchor="middle">the floor</text>
+        <text class="s1aL" x="752" y="164" text-anchor="middle">answers</text>
+        <text class="s1aB" x="640" y="222" text-anchor="middle">a result: points, and a new situation</text>
+        <text class="s1aS" x="560" y="196" text-anchor="middle">the learner</text>
+        <text class="s1aS" x="500" y="244">nobody says what the best action would have been</text>
+        <text class="s1aN" x="40" y="288">Left: copy the answers. Right: find out, by choosing, what each choice is worth.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - on the right there is no answer column, only consequences</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The two things that make it different<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Sutton and Barto, whose textbook is the standard one, define reinforcement learning as learning what to do, by trying, so that a number called the <strong>reward</strong> ends up as large as possible. They name two features that set it apart. First, <strong>trial and error</strong>: the learner is not told which action to take and has to discover it. Second, <strong>delayed reward</strong>: an action can change the next situation, so its payoff may only arrive several steps later.</p>
+        <p>Both are visible on Skerry's floor. Nobody tells the robot that turning right at the start is good. It earns nothing for that turn either. The points arrive five moves later, at the packing bench, and the robot has to work out that the first turn deserved some of the credit.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What it is not: planning with a map<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>If you already have a reliable model of what each action does, you do not have to try anything. You can work out a good route on paper. That is <strong>planning</strong>, and it is what <a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/courses/p7-planning-inside-the-model.html">Planning inside the model ↗</a> teaches: learn a model first, then search inside it.</p>
+        <p>The methods here skip the model. The robot never writes down where the walls are. It only keeps a score for each action in each place and updates it after every move. That is simpler and asks less of you, and it costs more tries. Session 4 counts them.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The rule that was already good enough.</strong> A warehouse team proposes a learning robot for a floor that has not changed in three years (constructed Skerry example). Somebody walks the route with a measuring wheel and writes down five moves. The written route works from the first parcel. Learning by trying earns its keep when nobody knows the answer, or when the answer keeps moving. It is a poor way to rediscover something you could write on a card.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers exploring and exploiting</span>
+      <h2>Every try has a price</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Trying something new is called <strong>exploring</strong>. Doing what has worked best so far is called <strong>exploiting</strong>. You cannot do both with the same parcel. The figure shows what happens at both extremes, for a simple habit: try each of three corridors a few times, then stay with the quickest.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A curve of average minutes for 20 parcels against tries per corridor before settling. Never trying 160.4 minutes, once each 154.2, twice each 152.9 which is the lowest, three times 153.6, four 154.5, five 156.6, six 158.6.">
+        <defs>
+          <filter id="s1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s1bH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s1bL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s1bS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s1bB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s1bA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s1bN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s1bSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M110 50V244H820"/>
+        <path d="M150 74 L255 167 L360 186 L465 176 L570 162 L675 131 L780 101" stroke="#883B07" stroke-width="3"/>
+        <circle cx="150" cy="74" r="6" fill="#FFFFFF"/>
+        <circle cx="255" cy="167" r="6" fill="#FFFFFF"/>
+        <circle cx="360" cy="186.5" r="6" fill="#8DDDEC"/>
+        <circle cx="465" cy="176" r="6" fill="#FFFFFF"/>
+        <circle cx="570" cy="162.5" r="6" fill="#FFFFFF"/>
+        <circle cx="675" cy="131" r="6" fill="#FFFFFF"/>
+        <circle cx="780" cy="101" r="6" fill="#FFFFFF"/>
+        </g>
+        <text class="s1bH" x="40" y="26">AVERAGE MINUTES TO MOVE 20 PARCELS, 1,000 SIMULATED DAYS</text>
+        <text class="s1bL" x="162" y="68">160.4</text>
+        <text class="s1bL" x="255" y="153" text-anchor="middle">154.2</text>
+        <text class="s1bB" x="360" y="210.5" text-anchor="middle">152.9</text>
+        <text class="s1bL" x="465" y="162" text-anchor="middle">153.6</text>
+        <text class="s1bL" x="570" y="148.5" text-anchor="middle">154.5</text>
+        <text class="s1bL" x="675" y="117" text-anchor="middle">156.6</text>
+        <text class="s1bL" x="780" y="87" text-anchor="middle">158.6</text>
+        <text class="s1bS" x="150" y="282" text-anchor="middle">never</text>
+        <text class="s1bS" x="255" y="282" text-anchor="middle">1 each</text>
+        <text class="s1bS" x="360" y="282" text-anchor="middle">2 each</text>
+        <text class="s1bS" x="465" y="282" text-anchor="middle">3 each</text>
+        <text class="s1bS" x="570" y="282" text-anchor="middle">4 each</text>
+        <text class="s1bS" x="675" y="282" text-anchor="middle">5 each</text>
+        <text class="s1bS" x="780" y="282" text-anchor="middle">6 each</text>
+        <text class="s1bA" x="420" y="266" text-anchor="middle">tries per corridor before settling</text>
+        <text class="s1bN" x="40" y="310">Too few tries: you settle on a slow corridor. Too many: you spend the day on corridors you already know are slow.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - trying pays, then it stops paying; the lowest point is two tries each</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why there is no setting that is always right<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Sutton and Barto describe this as a dilemma: neither exploring nor exploiting can be followed on its own without failing at the task. They also say it is still unresolved. There are good methods, and session 2 compares five of them. There is no free one.</p>
+        <p>Read the curve from left to right. Never trying costs 160.4 minutes a day, because you are stuck with whichever corridor you happened to start with. Two tries each brings it down to 152.9. Six tries each takes it back up to 158.6: by then 18 of the 20 parcels were spent finding out, and only two were left to use the answer.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What moves the lowest point<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Three things decide how much trying is worth it. <strong>How long you will use the answer:</strong> with 2,000 parcels instead of 20, more tries would pay for themselves. <strong>How noisy one try is:</strong> when a single trip time says little, you need more of them. <strong>How different the options are:</strong> if all three corridors take about the same time, picking the wrong one hardly matters, and so does finding out.</p>
+        <p>This gives a useful habit in meetings. When somebody asks how long a trial should run, ask first how long the answer will be used. A two-week promotion and a five-year floor plan deserve different amounts of trying.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A split test is a kind of trying too.</strong> Sutton and Barto point out that A/B testing, a method marketers have used for a long time, is a simple form of reinforcement learning. The difference is what happens to the losing version. In a fixed test it keeps its share of visitors until the end. In session 2 it does not.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers experiments, bandits and chained decisions</span>
+      <h2>Three sizes of trying</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Learning by trying comes in sizes. The question that sorts them is simple: <strong>does this choice change the situation the next choice starts from?</strong> For an offer on a homepage, no. The next visitor is a different person. For a robot, yes. Turn left, and every later move starts from a different place.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three rows. An experiment tries separate choices with an even split and picks at the end. A bandit makes separate choices but leans towards the better one as it goes. Reinforcement learning makes a chain of decisions where each action sets up the next situation.">
+        <defs>
+          <filter id="s1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s1cH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s1cL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s1cS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s1cN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s1cSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="54" width="190" height="62" rx="8" transform="rotate(-0.5 135 85)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="40" y="140" width="190" height="62" rx="8" transform="rotate(0.5 135 171)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="40" y="226" width="190" height="62" rx="8" transform="rotate(-0.4 135 257)" fill="#EBF9FC" stroke="#085868"/>
+        <circle cx="290" cy="85" r="11" fill="#FFFFFF"/>
+        <circle cx="336" cy="85" r="11" fill="#EFCBB3"/>
+        <circle cx="382" cy="85" r="11" fill="#FFFFFF"/>
+        <circle cx="428" cy="85" r="11" fill="#EFCBB3"/>
+        <circle cx="474" cy="85" r="11" fill="#FFFFFF"/>
+        <path d="M512 85H556" marker-end="url(#s1cAr)"/>
+        <rect x="566" y="64" width="60" height="42" rx="6" transform="rotate(1 596 85)" fill="#EFCBB3"/>
+        <circle cx="290" cy="171" r="11" fill="#FFFFFF"/>
+        <circle cx="336" cy="171" r="11" fill="#EFCBB3"/>
+        <circle cx="382" cy="171" r="11" fill="#FFFFFF"/>
+        <circle cx="428" cy="171" r="11" fill="#EFCBB3"/>
+        <circle cx="474" cy="171" r="11" fill="#EFCBB3"/>
+        <circle cx="520" cy="171" r="11" fill="#EFCBB3"/>
+        <circle cx="566" cy="171" r="11" fill="#EFCBB3"/>
+        <rect x="278" y="238" width="38" height="38" rx="6" transform="rotate(-2 297 257)" fill="#FFFFFF"/>
+        <path d="M320 257H338" stroke="#085868" marker-end="url(#s1cAr)"/>
+        <rect x="344" y="238" width="38" height="38" rx="6" transform="rotate(1 363 257)" fill="#FFFFFF"/>
+        <path d="M386 257H404" stroke="#085868" marker-end="url(#s1cAr)"/>
+        <rect x="410" y="238" width="38" height="38" rx="6" transform="rotate(-1 429 257)" fill="#FFFFFF"/>
+        <path d="M452 257H470" stroke="#085868" marker-end="url(#s1cAr)"/>
+        <rect x="476" y="238" width="38" height="38" rx="6" transform="rotate(2 495 257)" fill="#FFFFFF"/>
+        <path d="M518 257H536" stroke="#085868" marker-end="url(#s1cAr)"/>
+        <rect x="542" y="238" width="38" height="38" rx="6" transform="rotate(-1 561 257)" fill="#FFFFFF"/>
+        </g>
+        <text class="s1cH" x="40" y="30">WHAT YOU TRY</text>
+        <text class="s1cH" x="278" y="30">HOW THE TRIES RELATE</text>
+        <text class="s1cH" x="660" y="30">WHERE IT IS TAUGHT</text>
+        <text class="s1cL" x="56" y="80">An experiment</text>
+        <text class="s1cS" x="56" y="98">try, stop, then decide</text>
+        <text class="s1cL" x="56" y="166">A bandit</text>
+        <text class="s1cS" x="56" y="184">decide while trying</text>
+        <text class="s1cL" x="56" y="252">Reinforcement learning</text>
+        <text class="s1cS" x="56" y="270">a chain of decisions</text>
+        <text class="s1cL" x="596" y="90" text-anchor="middle">pick</text>
+        <text class="s1cS" x="278" y="204">separate choices, leaning towards the better one</text>
+        <text class="s1cS" x="278" y="120">separate choices, split evenly, one verdict at the end</text>
+        <text class="s1cS" x="278" y="296">each action sets up the next situation</text>
+        <text class="s1cL" x="660" y="82">Experimentation</text>
+        <text class="s1cS" x="660" y="100">linked below</text>
+        <text class="s1cL" x="660" y="168">Session 2</text>
+        <text class="s1cS" x="660" y="186">offers and layouts</text>
+        <text class="s1cL" x="660" y="254">Sessions 3 to 5</text>
+        <text class="s1cS" x="660" y="272">the floor robot</text>
+        <text class="s1cN" x="40" y="326">Start with the smallest one that fits. Most business problems stop at the first or second row.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the difference is whether one choice changes the next one</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Pick the smallest size that fits<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>An experiment</strong> gives you a trustworthy verdict and then you stop. Use it when you need to know, and explain, how big the difference is. <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/courses/b6-sequential-and-peeking.html">Experimentation, session b6 ↗</a> covers how to run one without fooling yourself.
+        <strong>A bandit</strong> is the technical name for a method that keeps choosing between a few options and leans towards the better ones as results come in. Use it when showing the losing option costs real money while you wait.
+        <strong>Reinforcement learning</strong> in the full sense handles chains, where today's action decides what tomorrow looks like. It is the most capable and the most expensive. Reaching for it when the choices are separate buys you nothing but extra tries.
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Four questions before anything learns by trying<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>Is something being chosen?</strong> Forecasting next week's parcels is not a choice. Train on past data instead. <strong>Can you see the result soon?</strong> A learner with no feedback has nothing to learn from. <strong>Does the choice come up often?</strong> Three warehouse moves a decade is not a learning problem. <strong>Is a wrong try cheap?</strong> If not, somebody pays for every lesson, and it may be a customer.
+        <p>Session 6 turns these into a tool with seven questions, and applies it to five cases.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · you are the learner</span>
+      <h2>Twenty parcels, three corridors</h2>
+      <span class="tag demo">★ 22 min · everyone</span>
+    </div>
+    <p class="lede">Skerry has three corridors to the packing area and nobody has timed them. You send 20 parcels, one at a time. After each trip you see how many minutes it took. Your job is to finish the day in as few minutes as you can. Play it before reading on.</p>
+
+    <div id="rlg-try"></div>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twenty parcels on day 1. The first six are spent trying each corridor twice, the other fourteen all go through corridor 1, which had the lowest total. The day takes 146 minutes.">
+        <defs>
+          <filter id="s1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="19" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s1dH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s1dL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s1dB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s1dA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s1dN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s1dM { font: 600 11.5px Inter, sans-serif; fill: #241A14; }
+        </style>
+        <g filter="url(#s1dSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="130" y="52" width="29" height="34" rx="4" transform="rotate(1.2 144.5 69)" fill="#8DDDEC"/>
+        <rect x="165.5" y="102" width="29" height="34" rx="4" transform="rotate(-1.5 180 119)" fill="#8DDDEC"/>
+        <rect x="201" y="152" width="29" height="34" rx="4" transform="rotate(1.2 215.5 169)" fill="#8DDDEC"/>
+        <rect x="236.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 251 69)" fill="#8DDDEC"/>
+        <rect x="272" y="102" width="29" height="34" rx="4" transform="rotate(1.2 286.5 119)" fill="#8DDDEC"/>
+        <rect x="307.5" y="152" width="29" height="34" rx="4" transform="rotate(-1.5 322 169)" fill="#8DDDEC"/>
+        <rect x="343" y="52" width="29" height="34" rx="4" transform="rotate(1.2 357.5 69)" fill="#EFCBB3"/>
+        <rect x="378.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 393 69)" fill="#EFCBB3"/>
+        <rect x="414" y="52" width="29" height="34" rx="4" transform="rotate(1.2 428.5 69)" fill="#EFCBB3"/>
+        <rect x="449.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 464 69)" fill="#EFCBB3"/>
+        <rect x="485" y="52" width="29" height="34" rx="4" transform="rotate(1.2 499.5 69)" fill="#EFCBB3"/>
+        <rect x="520.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 535 69)" fill="#EFCBB3"/>
+        <rect x="556" y="52" width="29" height="34" rx="4" transform="rotate(1.2 570.5 69)" fill="#EFCBB3"/>
+        <rect x="591.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 606 69)" fill="#EFCBB3"/>
+        <rect x="627" y="52" width="29" height="34" rx="4" transform="rotate(1.2 641.5 69)" fill="#EFCBB3"/>
+        <rect x="662.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 677 69)" fill="#EFCBB3"/>
+        <rect x="698" y="52" width="29" height="34" rx="4" transform="rotate(1.2 712.5 69)" fill="#EFCBB3"/>
+        <rect x="733.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 748 69)" fill="#EFCBB3"/>
+        <rect x="769" y="52" width="29" height="34" rx="4" transform="rotate(1.2 783.5 69)" fill="#EFCBB3"/>
+        <rect x="804.5" y="52" width="29" height="34" rx="4" transform="rotate(-1.5 819 69)" fill="#EFCBB3"/>
+        <path d="M125 206H336" stroke="#085868"/>
+        <path d="M350 206H838" stroke="#883B07"/>
+        </g>
+        <text class="s1dH" x="40" y="28">DAY 1, THE HABIT 'TRY EACH TWICE, THEN STAY'</text>
+        <text class="s1dM" x="144.5" y="74" text-anchor="middle">7</text>
+        <text class="s1dM" x="180" y="124" text-anchor="middle">10</text>
+        <text class="s1dM" x="215.5" y="174" text-anchor="middle">8</text>
+        <text class="s1dM" x="251" y="74" text-anchor="middle">7</text>
+        <text class="s1dM" x="286.5" y="124" text-anchor="middle">7</text>
+        <text class="s1dM" x="322" y="174" text-anchor="middle">10</text>
+        <text class="s1dM" x="357.5" y="74" text-anchor="middle">6</text>
+        <text class="s1dM" x="393" y="74" text-anchor="middle">7</text>
+        <text class="s1dM" x="428.5" y="74" text-anchor="middle">6</text>
+        <text class="s1dM" x="464" y="74" text-anchor="middle">7</text>
+        <text class="s1dM" x="499.5" y="74" text-anchor="middle">8</text>
+        <text class="s1dM" x="535" y="74" text-anchor="middle">9</text>
+        <text class="s1dM" x="570.5" y="74" text-anchor="middle">5</text>
+        <text class="s1dM" x="606" y="74" text-anchor="middle">6</text>
+        <text class="s1dM" x="641.5" y="74" text-anchor="middle">7</text>
+        <text class="s1dM" x="677" y="74" text-anchor="middle">5</text>
+        <text class="s1dM" x="712.5" y="74" text-anchor="middle">6</text>
+        <text class="s1dM" x="748" y="74" text-anchor="middle">7</text>
+        <text class="s1dM" x="783.5" y="74" text-anchor="middle">9</text>
+        <text class="s1dM" x="819" y="74" text-anchor="middle">9</text>
+        <text class="s1dL" x="40" y="74">Corridor 1</text>
+        <text class="s1dL" x="40" y="124">Corridor 2</text>
+        <text class="s1dL" x="40" y="174">Corridor 3</text>
+        <text class="s1dB" x="230" y="226" text-anchor="middle">6 parcels spent finding out</text>
+        <text class="s1dA" x="594" y="226" text-anchor="middle">14 parcels sent the way that looked quickest</text>
+        <text class="s1dN" x="40" y="254">Numbers are minutes. Total 146. Corridor 1 all day would have taken 135, but nobody knew that at parcel 1.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the first six parcels buy information, the other fourteen use it</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Play day 1 without a plan.</strong> Pick corridors by feel. When the day ends, write down your total and look at the four fixed habits under it. Every trip time was drawn before you started, so the habits faced exactly the same day you did.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · my day</span>my total, day 1:                      ____ minutes
+never try, corridor 1 all day:        135
+try each once, then stay:             140
+try each twice, then stay:            146
+try each six times, then stay:        163</div>
+      </div>
+      <div class="step">
+        <p><strong>Notice what day 1 does to your opinion.</strong> On day 1, never trying wins with 135 minutes. Corridor 1 happens to be the quick one, so the person who never checked looks clever. One day cannot tell a good habit from a lucky start.</p>
+      </div>
+      <div class="step">
+        <p><strong>Play day 2 and day 3.</strong> Press <em>Start a new day</em>. The quick corridor moves. Before each choice say out loud which one it is: <em>trying</em> or <em>using</em>. Most people discover that they stopped trying after one bad trip.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · say it out loud</span>parcel   corridor   minutes   trying or using?
+1        __         __        trying
+2        __         __        ______
+3        __         __        ______
+...
+I stopped trying at parcel ____ because ______________________</div>
+      </div>
+      <div class="step">
+        <p><strong>Now press Compare the habits over 1,000 days.</strong> The luck averages out and the curve from Part 2 appears: 160.4 minutes for never trying, 152.9 for two tries each, 158.6 for six. The right habit still loses on plenty of single days. That is normal, and it is why a habit is judged over many days and not over one.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · the long run</span>never try          160.4
+once each          154.2
+twice each         152.9   &lt;- lowest
+three times each   153.6
+six times each     158.6</div>
+      </div>
+      <div class="step">
+        <p><strong>Write page 1 of Skerry's learning plan.</strong> One card per thing that could learn by trying. The last line is the one people leave out.</p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · the trying card (constructed Skerry example)</span>what is chosen:         which corridor a parcel takes
+what we measure:        minutes, known at the end of each trip
+what a bad try costs:   up to 12 minutes instead of 5 to 9, nothing breaks
+how many choices:       20 a day
+do choices chain:       no, each trip starts from the same place
+tries we will spend:    2 per corridor, then stay
+when we try again:      if the floor changes, or once a month</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>With a group.</strong> Let half the room play day 1 and the other half day 2, then ask each half which corridor is best. They will disagree, and both will be sure.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Play five more days</strong> with a habit you chose in advance, and write down your total against the two-tries habit for each day.</li>
+      <li><strong>List three decisions in your own work</strong> that repeat often. For each one write whether people are trying or using, and when they last tried something different.</li>
+      <li><strong>Find one that never tries.</strong> A default supplier, a standard email, a fixed route. Estimate what one careful try would cost.</li>
+      <li><strong>Fill in a trying card</strong> for that decision, including the line about when you would try again.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · What makes learning by trying different from learning from examples?</p>
+      <button class="qopt" type="button">A · It always uses more computing power</button>
+      <button class="qopt" type="button">B · Nobody supplies the right answer: the learner chooses, sees a result, and has to work out for itself which choice deserved the credit</button>
+      <button class="qopt" type="button">C · It only works on robots</button>
+      <button class="qopt" type="button">D · It needs a model of the world first</button>
+      <p class="qwhy">The two marks are trial and error, and reward that can arrive late. A model of the world is what planning uses, and these methods do without one.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">2 · On average over 1,000 days, two tries per corridor takes 152.9 minutes and six tries takes 158.6. Why does more trying make the day longer?</p>
+      <button class="qopt" type="button">A · The corridors get slower when they are used</button>
+      <button class="qopt" type="button">B · Six tries gives a less accurate answer than two</button>
+      <button class="qopt" type="button">C · After six tries each, 18 of the 20 parcels have been spent finding out and only two are left to use the answer</button>
+      <button class="qopt" type="button">D · The simulation is too noisy to say</button>
+      <p class="qwhy">The answer after six tries is more accurate. There is simply no day left to use it in. How much trying pays depends on how long the answer will be used.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · A shop wants to choose which of four banners to show each visitor. Does it need full reinforcement learning?</p>
+      <button class="qopt" type="button">A · Probably not: each visitor is a separate choice, so a bandit or an experiment fits, and chained decisions are where the full method earns its extra cost</button>
+      <button class="qopt" type="button">B · Yes, because there are more than two options</button>
+      <button class="qopt" type="button">C · Yes, because visitors give feedback</button>
+      <button class="qopt" type="button">D · No, because banners cannot be measured</button>
+      <p class="qwhy">Ask whether this choice changes the situation the next one starts from. For separate visitors it mostly does not, so the smaller tool is enough.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">What reinforcement learning is, trial and error, delayed reward, and the exploring and exploiting dilemma</span><span class="note"><a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton and Barto, Reinforcement Learning, 2nd edition (2018) ↗</a>, section 1.1, pages 1 to 3, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">A/B testing as a simple type of reinforcement learning</span><span class="note"><a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton and Barto, Reinforcement Learning, 2nd edition (2018) ↗</a>, section 16.7, page 450, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every trip time, total and average on this page</span><span class="note">Computed in your browser from a constructed floor, and matched value by value by a separate Python program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Skerry, its corridors and its parcels</span><span class="note">Constructed. The range of times for each corridor is assumed and stated</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Planning with a model, and running a trustworthy experiment</span><span class="note">Left to <a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a> and <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Experimentation ↗</a></span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Trying or using</b><span>Exploring finds out. Exploiting uses what you know. One parcel can only do one of them.</span></div>
+      <div class="cheat-item"><b>Both extremes lose</b><span>Never try: 160.4 minutes. Two each: 152.9. Six each: 158.6.</span></div>
+      <div class="cheat-item"><b>How long will you use the answer?</b><span>The longer the use, the more trying is worth. Ask this before asking how long a trial should run.</span></div>
+      <div class="cheat-item"><b>Does this choice change the next one?</b><span>No: experiment or bandit. Yes: a chain, and full reinforcement learning.</span></div>
+      <div class="cheat-item"><b>One day proves little</b><span>On day 1 never trying won. Judge a habit over many days.</span></div>
+      <div class="cheat-item"><b>The trying card</b><span>What is chosen, measured, risked, how often, and when you will try again.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The trying in this session followed a fixed habit: so many tries, then stop. Session 2 lets the amount of trying change as the evidence comes in. Skerry's app has four offers and 4,000 visitors, and an even split loses 150 orders finding out what a better method learns for 30.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-reinforcement-learning-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="02-a-simple-bandit.html">Next: A simple bandit →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/rlg-live.js?v=2"></script>
+<script src="../assets/app.js?v=2"></script>
+</body>
+</html>

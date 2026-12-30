@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. A warehouse robot learns a route in your browser with real Q-learning. Watch the table fill, step one update and check the arithmetic, then switch off trying and see it get stuck.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Q-learning on the grid - learn reinforcement learning with phoebe">
+<meta property="og:description" content="Session 4 of 6. 72 values, one update rule, 600 practice runs. Turn trying off and 29 of 30 robots never learn to deliver.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/courses/04-q-learning-on-the-grid.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Q-learning on the grid - learn reinforcement learning with phoebe">
+<meta name="twitter:description" content="Session 4 of 6. Real Q-learning in the page: step an update, watch the table fill, and price the trying.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 4 · Q-learning on the grid - learn reinforcement learning with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-reinforcement-learning-with-phoebe</a> / Session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Reinforcement Learning with Phoebe · Session 4 of 6</div>
+    <h1>Q-learning on the <span class="accent">grid</span></h1>
+    <p class="sub">The robot starts with a table of zeros. It does not know where the packing bench is, that shelving is solid, or that the fragile stack hurts. It has one rule for changing one number after each move. Run that rule a few thousand times and arrows appear that lead to the bench. Every number on tonight's bench is computed in front of you, and any of them can be checked by hand.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Applied</span>
+      <span class="chip audience">Analysts, data scientists, builders</span>
+      <span class="chip audience">Leaders: Parts 2 and 3</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-14 · One update, by hand</span>
+      <span class="a3" style="flex:6">14-40 · The bench</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 3 wrote the six-line spec: tiles, four moves, 1 in 10 slips, points at the bench, the shelf and the fragile stack, 60 moves at most, discount 0.95 (constructed Skerry example). Tonight a robot learns from it with <strong>Q-learning</strong>, published by Christopher Watkins in 1989. Q is the name of the table: one value for each action in each place. There are 18 tiles where it can choose and four moves, so 72 numbers.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> One update you have worked out by hand and seen the page agree with. A table you watched fill from the goal backwards. The answer to the first half of the question: what trying buys. And the second half in two counts, parcels not delivered and stacks knocked over while the robot was learning.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the Q-learning update</span>
+      <h2>One update, by hand</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">After every move the robot compares what it <em>believed</em> about that move with what it <em>just saw</em>, and shifts its belief part of the way. That is the whole algorithm. The figure is the moment in run 3 when the robot stumbles into the packing bench for the first time.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One update. The old value is 0, the robot sees 10 points and the run ends, so the surprise is 10 and the new value is 2.00 at a learning rate of 0.20. Repeated deliveries take the value to 3.60, 4.88, 5.90, 6.72, 7.38, 7.90, 8.32, 8.66 and 8.93.">
+        <defs>
+          <filter id="s4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s4aH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s4aL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s4aS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s4aB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s4aV { font: 800 18px Inter, sans-serif; fill: #662C05; }
+          .s4aA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s4aN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s4aM { font: 600 11.5px Inter, sans-serif; fill: #241A14; }
+        </style>
+        <g filter="url(#s4aSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="54" width="150" height="90" rx="8" transform="rotate(-0.5 115 99)" fill="#FFFFFF"/>
+        <rect x="230" y="54" width="190" height="90" rx="8" transform="rotate(0.4 325 99)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="460" y="54" width="170" height="90" rx="8" transform="rotate(-0.4 545 99)" fill="#FFFFFF"/>
+        <rect x="670" y="54" width="170" height="90" rx="8" transform="rotate(0.5 755 99)" fill="#8DDDEC" stroke="#085868"/>
+        <path d="M194 99H222" marker-end="url(#s4aAr)"/>
+        <path d="M424 99H452" marker-end="url(#s4aAr)"/>
+        <path d="M634 99H662" marker-end="url(#s4aAr)"/>
+        <path d="M60 268H620"/>
+        <rect x="70" y="250" width="36" height="18" rx="3" fill="#8DDDEC" stroke="#085868"/>
+        <rect x="124" y="235.6" width="36" height="32.4" rx="3" fill="#EFCBB3"/>
+        <rect x="178" y="224.08" width="36" height="43.92" rx="3" fill="#EFCBB3"/>
+        <rect x="232" y="214.9" width="36" height="53.1" rx="3" fill="#EFCBB3"/>
+        <rect x="286" y="207.52" width="36" height="60.48" rx="3" fill="#EFCBB3"/>
+        <rect x="340" y="201.58" width="36" height="66.42" rx="3" fill="#EFCBB3"/>
+        <rect x="394" y="196.9" width="36" height="71.1" rx="3" fill="#EFCBB3"/>
+        <rect x="448" y="193.12" width="36" height="74.88" rx="3" fill="#EFCBB3"/>
+        <rect x="502" y="190.06" width="36" height="77.94" rx="3" fill="#EFCBB3"/>
+        <rect x="556" y="187.63" width="36" height="80.37" rx="3" fill="#EFCBB3"/>
+        </g>
+        <text class="s4aH" x="40" y="30">RUN 3, MOVE 32: THE FIRST PARCEL EVER DELIVERED</text>
+        <text class="s4aA" x="54" y="78">WHAT IT BELIEVED</text>
+        <text class="s4aV" x="54" y="108">0.00</text>
+        <text class="s4aS" x="54" y="130">value of this move</text>
+        <text class="s4aA" x="244" y="78">WHAT IT JUST SAW</text>
+        <text class="s4aV" x="244" y="108">10.00</text>
+        <text class="s4aS" x="244" y="130">10 points, run over</text>
+        <text class="s4aA" x="474" y="78">THE SURPRISE</text>
+        <text class="s4aV" x="474" y="108">10.00</text>
+        <text class="s4aS" x="474" y="130">seen minus believed</text>
+        <text class="s4aB" x="684" y="78">NEW BELIEF</text>
+        <text class="s4aV" x="684" y="108">2.00</text>
+        <text class="s4aB" x="684" y="130">0.00 + 0.20 x 10.00</text>
+        <text class="s4aM" x="88" y="244" text-anchor="middle">2.00</text>
+        <text class="s4aS" x="88" y="284" text-anchor="middle">1</text>
+        <text class="s4aM" x="142" y="229.6" text-anchor="middle">3.60</text>
+        <text class="s4aS" x="142" y="284" text-anchor="middle">2</text>
+        <text class="s4aM" x="196" y="218.08" text-anchor="middle">4.88</text>
+        <text class="s4aS" x="196" y="284" text-anchor="middle">3</text>
+        <text class="s4aM" x="250" y="208.9" text-anchor="middle">5.90</text>
+        <text class="s4aS" x="250" y="284" text-anchor="middle">4</text>
+        <text class="s4aM" x="304" y="201.52" text-anchor="middle">6.72</text>
+        <text class="s4aS" x="304" y="284" text-anchor="middle">5</text>
+        <text class="s4aM" x="358" y="195.58" text-anchor="middle">7.38</text>
+        <text class="s4aS" x="358" y="284" text-anchor="middle">6</text>
+        <text class="s4aM" x="412" y="190.9" text-anchor="middle">7.90</text>
+        <text class="s4aS" x="412" y="284" text-anchor="middle">7</text>
+        <text class="s4aM" x="466" y="187.12" text-anchor="middle">8.32</text>
+        <text class="s4aS" x="466" y="284" text-anchor="middle">8</text>
+        <text class="s4aM" x="520" y="184.06" text-anchor="middle">8.66</text>
+        <text class="s4aS" x="520" y="284" text-anchor="middle">9</text>
+        <text class="s4aM" x="574" y="181.63" text-anchor="middle">8.93</text>
+        <text class="s4aS" x="574" y="284" text-anchor="middle">10</text>
+        <text class="s4aL" x="646" y="196">Ten deliveries in a row</text>
+        <text class="s4aS" x="646" y="216">each one moves the value</text>
+        <text class="s4aS" x="646" y="232">a fifth of the way to 10</text>
+        <text class="s4aN" x="40" y="310">The learning rate, 0.20, is how far one result is allowed to move a belief.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one result moves the belief a fifth of the way, never all the way</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The rule in words, then in symbols<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>What it just saw</strong> is the points from the move, plus the discounted value of the best move from the new tile. That second part matters: the robot treats its own table as a forecast of everything after the next step. If the run is over, there is nothing to add.
+        <strong>New value = old value + learning rate x (what it saw - old value).</strong> In the textbook's symbols: Q(S, A) becomes Q(S, A) + &alpha; [R + &gamma; max Q(S&prime;, a) - Q(S, A)]. The learning rate &alpha; is 0.20 here, and the discount &gamma; is 0.95.
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why not believe each result completely?<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>With a learning rate of 1 the robot believes its latest result and forgets the earlier ones. On a floor where one move in ten slips, that makes it jump at accidents. Repeated with 30 seeds, 25 robots learn to deliver at a rate of 1.00, against 30 of 30 at 0.20.</p>
+        <p>With 0.02 it learns correctly and far too slowly: 0 of 30 after 600 runs. The shelf is easier to reach, so its value fills in first and the robot settles there before the bench has had time to look good.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Check it yourself.</strong> On the bench below press <em>Start again</em>, then <em>Skip to the next points</em>. With seed 7 the first points of all are a loss: in run 3, move 31, the robot hits the fragile stack, and that move goes from 0.00 to -1.00. Press again and move 32 is the delivery in the figure, 0.00 to 2.00.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · the Skerry floor</span>
+      <h2>Train the robot, then take its freedom away</h2>
+      <span class="tag demo">★ 26 min · the main event</span>
+    </div>
+    <p class="lede">Press a preset and the robot trains from zero. The grid shows the table filling in: four values per tile, and an arrow for the best one. Work down the presets in order and write down the same four numbers each time.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reading order for the bench: pick a preset, read the verdict, read two pairs of numbers, one after learning and one while learning, then repeat with 30 seeds.">
+        <defs>
+          <filter id="s4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="71" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s4dH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s4dL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s4dS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s4dA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s4dN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s4dSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="50" width="180" height="66" rx="8" transform="rotate(-0.5 130 83)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="260" y="50" width="180" height="66" rx="8" transform="rotate(0.4 350 83)" fill="#FFFFFF"/>
+        <rect x="480" y="50" width="360" height="66" rx="8" transform="rotate(-0.3 660 83)" fill="#EBF9FC" stroke="#085868"/>
+        <path d="M224 83H252" marker-end="url(#s4dAr)"/>
+        <path d="M444 83H472" marker-end="url(#s4dAr)"/>
+        <rect x="480" y="152" width="170" height="70" rx="8" transform="rotate(0.5 565 187)" fill="#FFFFFF"/>
+        <rect x="670" y="152" width="170" height="70" rx="8" transform="rotate(-0.5 755 187)" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <path d="M565 120V144" marker-end="url(#s4dAr)"/>
+        <path d="M755 120V144" marker-end="url(#s4dAr)"/>
+        <rect x="40" y="152" width="400" height="70" rx="8" transform="rotate(0.2 240 187)" fill="#FFFFFF" stroke-dasharray="6 4"/>
+        </g>
+        <text class="s4dH" x="40" y="28">HOW TO READ THE BENCH</text>
+        <text class="s4dA" x="56" y="76">1 · PICK A PRESET</text>
+        <text class="s4dS" x="56" y="96">it trains by itself</text>
+        <text class="s4dA" x="276" y="76">2 · THE VERDICT</text>
+        <text class="s4dS" x="276" y="96">delivers, parks, circles</text>
+        <text class="s4dA" x="496" y="76">3 · TWO PAIRS OF NUMBERS</text>
+        <text class="s4dS" x="496" y="96">after learning, and while learning</text>
+        <text class="s4dL" x="496" y="180">after: the route</text>
+        <text class="s4dS" x="496" y="200">trying switched off</text>
+        <text class="s4dL" x="686" y="180">while: the bill</text>
+        <text class="s4dS" x="686" y="200">parcels and stacks</text>
+        <text class="s4dL" x="56" y="180">4 · Repeat with 30 seeds</text>
+        <text class="s4dS" x="56" y="200">was that the setting, or the random draws?</text>
+        <text class="s4dN" x="40" y="254">Then use Skip to the next points to watch single updates with their arithmetic.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a good final route can hide an expensive education</figcaption>
+    </figure>
+
+    <div id="rlg-bench" data-live-bench></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Try a lot, then settle.</strong> This robot starts by choosing every move at random and fades to 5% random over the first 360 runs. The arrows lead to the bench and the learned route delivers 100% of the time. Now look at the last two numbers: it delivered 524 of 600 while learning and hit 56 fragile stacks. That is the bill.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · seed 7, after and while learning</span>preset                   delivers   points/run   delivered of 600   stacks hit
+try a lot, then settle     100%        10.0            524              56
+never try                    0%         1.5              1               1
+try a little, forever        0%         2.0              3               3
+never stop trying          100%         9.7            211             350</div>
+      </div>
+      <div class="step">
+        <p><strong>Never try.</strong> Same robot, same update rule, no random moves. It still wandered while every value was zero, because ties are settled by a random draw. Then it found the overflow shelf, worth 2 points, and never had a reason to go anywhere else. The learned route ends at the shelf 76% of the time and runs out of moves the rest.</p>
+      </div>
+      <div class="step">
+        <p><strong>Try a little, forever.</strong> One move in five is random, always. It sounds sensible, and it parks the parcel on the shelf 100% of the time. Press <em>Repeat with 30 seeds</em>: 7 of 30 robots find the bench. A few random moves near a good-enough answer rarely add up to a long walk to a better one.</p>
+      </div>
+      <div class="step">
+        <p><strong>Never stop trying.</strong> Every move is random for all 600 runs, and the table still ends up right. The learned route, tested with trying switched off, delivers 100%. Q-learning can learn the best route while behaving in quite another way. It delivered only 211 parcels on the way and hit 350 stacks.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · 30 robots per setting</span>preset                   learned to deliver   delivered while learning   stacks hit
+try a lot, then settle        30 of 30              545 of 600                70
+never try                      1 of 30               21 of 600                 2
+try a little, forever          7 of 30               92 of 600                 8
+never stop trying             30 of 30              215 of 600               329</div>
+      </div>
+      <div class="step">
+        <p><strong>Impatient robot and Learns too slowly.</strong> Both end at the shelf 100% of the time, for different reasons. The impatient one has a discount of 0.30, and for it parking <em>is</em> the best route (session 3 did the sum). The slow one has the right goal and too little learning per move. From the verdict alone you cannot tell them apart. The settings tell you.</p>
+      </div>
+      <div class="step">
+        <p><strong>Step through single updates.</strong> Choose the first preset, press <em>Start again</em> to clear the table, then use <em>Do one update</em> and <em>Skip to the next points</em>. Check two of them on paper or in Python.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · update.py, with its real output</span>def update(old, points, best_next, rate=0.2, discount=0.95):
+    target = points + discount * best_next
+    return old + rate * (target - old)
+
+print(round(update(0, -5, 0), 2))      # hit the fragile stack
+print(round(update(0, 10, 0), 2))      # delivered, first time
+q = 0
+for run in range(1, 11):
+    q = update(q, 10, 0)
+    print(run, round(q, 2), end="  ")
+
+# -1.0
+# 2.0
+# 1 2.0  2 3.6  3 4.88  4 5.9  5 6.72  6 7.38  7 7.9  8 8.32  9 8.66  10 8.93</div>
+      </div>
+      <div class="step">
+        <p><strong>Write page 4 of Skerry's learning plan.</strong></p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · the training record (constructed Skerry example)</span>method:            Q-learning, one table, 72 values
+trying:            100% random, fading to 5% over 360 of 600 runs
+learned route:     delivers 100%, 30 of 30 seeds
+bill, average:     55 parcels not delivered, 70 stacks hit
+where it trained:  a simulated floor. Nothing real was knocked over
+before real use:   compare with the route a person would write down</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <p><strong>Two presets are for later.</strong> Points for getting closer and points for the scan gate belong to session 5. Leave them for now, or press one and try to explain what you see before you read on.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers how value spreads through the table</span>
+      <h2>Value walks backwards from the bench</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">The bench pays 10 points and nothing else on the route pays anything. So how does the robot know, five moves away, which way to turn? The value spreads backwards, one tile at a time, each time the robot passes.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The learned route from the start: right 7.79, right 8.31, right 8.85, up 9.42, up 9.99, then the packing bench. Each value is about 0.95 of the next one.">
+        <defs>
+          <filter id="s4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="61" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s4bH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s4bL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s4bS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s4bB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s4bA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s4bN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s4bSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="46" width="59" height="59" rx="4" fill="#8DDDEC" stroke="#085868" stroke-width="1.6"/>
+        <rect x="40" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#883B07" stroke-dasharray="5 4" stroke-width="1.6"/>
+        <rect x="102" y="108" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="108" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="40" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="40" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="232" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="232" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="167" y="173" width="53" height="53" rx="4" fill="#EFCBB3" stroke="#883B07"/>
+        <rect x="229" y="173" width="53" height="53" rx="4" fill="#EFCBB3" stroke="#883B07"/>
+        <rect x="291" y="173" width="53" height="53" rx="4" fill="#EFCBB3" stroke="#883B07"/>
+        <rect x="353" y="173" width="53" height="53" rx="4" fill="#EFCBB3" stroke="#883B07"/>
+        <rect x="353" y="111" width="53" height="53" rx="4" fill="#EFCBB3" stroke="#883B07"/>
+        <path d="M470 238H824"/>
+        <path d="M790 72C740 66 700 72 660 84" stroke="#085868" marker-end="url(#s4bAr)"/>
+        <rect x="484" y="180.72" width="42" height="57.28" rx="3" fill="#EFCBB3"/>
+        <rect x="550" y="164.08" width="42" height="73.92" rx="3" fill="#EFCBB3"/>
+        <rect x="616" y="146.8" width="42" height="91.2" rx="3" fill="#EFCBB3"/>
+        <rect x="682" y="128.56" width="42" height="109.44" rx="3" fill="#EFCBB3"/>
+        <rect x="748" y="110.32" width="42" height="127.68" rx="3" fill="#EFCBB3"/>
+        </g>
+        <text class="s4bH" x="40" y="28">AFTER 600 RUNS: THE VALUE OF THE BEST MOVE, TILE BY TILE</text>
+        <text class="s4bS" x="317.5" y="80" text-anchor="middle">fragile</text>
+        <text class="s4bB" x="379.5" y="80" text-anchor="middle">BENCH</text>
+        <text class="s4bA" x="69.5" y="142" text-anchor="middle">overflow</text>
+        <text class="s4bS" x="131.5" y="142" text-anchor="middle">shelving</text>
+        <text class="s4bS" x="255.5" y="142" text-anchor="middle">shelving</text>
+        <text class="s4bS" x="131.5" y="266" text-anchor="middle">shelving</text>
+        <text class="s4bS" x="255.5" y="266" text-anchor="middle">shelving</text>
+        <text class="s4bL" x="193.5" y="197" text-anchor="middle">7.79</text>
+        <text class="s4bA" x="193.5" y="214" text-anchor="middle">right</text>
+        <text class="s4bL" x="255.5" y="197" text-anchor="middle">8.31</text>
+        <text class="s4bA" x="255.5" y="214" text-anchor="middle">right</text>
+        <text class="s4bL" x="317.5" y="197" text-anchor="middle">8.85</text>
+        <text class="s4bA" x="317.5" y="214" text-anchor="middle">right</text>
+        <text class="s4bL" x="379.5" y="197" text-anchor="middle">9.42</text>
+        <text class="s4bA" x="379.5" y="214" text-anchor="middle">up</text>
+        <text class="s4bL" x="379.5" y="135" text-anchor="middle">9.99</text>
+        <text class="s4bA" x="379.5" y="152" text-anchor="middle">up</text>
+        <text class="s4bL" x="505" y="172.72" text-anchor="middle">7.79</text>
+        <text class="s4bS" x="505" y="256" text-anchor="middle">5 away</text>
+        <text class="s4bL" x="571" y="156.08" text-anchor="middle">8.31</text>
+        <text class="s4bS" x="571" y="256" text-anchor="middle">4 away</text>
+        <text class="s4bL" x="637" y="138.8" text-anchor="middle">8.85</text>
+        <text class="s4bS" x="637" y="256" text-anchor="middle">3 away</text>
+        <text class="s4bL" x="703" y="120.56" text-anchor="middle">9.42</text>
+        <text class="s4bS" x="703" y="256" text-anchor="middle">2 away</text>
+        <text class="s4bL" x="769" y="102.32" text-anchor="middle">9.99</text>
+        <text class="s4bS" x="769" y="256" text-anchor="middle">1 away</text>
+        <text class="s4bB" x="470" y="64">value spreads backwards</text>
+        <text class="s4bS" x="470" y="82">one tile at a time</text>
+        <text class="s4bN" x="470" y="284">Each bar is about 0.95 of the next one.</text>
+        <text class="s4bN" x="40" y="320">The robot never sees the bench from the start. It only sees that the next tile is worth something.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the 10 points at the bench reach the start as 7.79</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Reading the arrows<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In run 3 only the tile beside the bench learned something. The next time the robot stepped <em>onto</em> that tile, the tile before it learned a little from it, and so on back to the start. After 600 runs the start tile is worth 7.79 for turning right: the 10 points, discounted, with a small deduction for the chance of a slip.</p>
+        <p>The robot has no map. If you asked it where the bench is, there would be nothing to show you. It has 72 numbers, and following the largest one in each tile happens to lead there.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>When the table is guaranteed to come out right<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Watkins and Dayan proved in 1992 that Q-learning reaches the best possible values with probability 1. The conditions matter more than the result. Every action has to be tried again and again in every state, the values have to sit in a table, and the learning rate has to shrink in the right way.</p>
+        <p>The first condition explains the <em>never try</em> preset: it broke the promise on day one. The bench here keeps its learning rate fixed at 0.20, so its values keep trembling slightly and never settle exactly. For choosing a route that is close enough.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the cost of exploration</span>
+      <h2>What the trying cost</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Four presets, 30 robots each. The left column is what you get. The other two are what you pay while getting it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 298" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thirty robots per setting. Try a lot then settle: 30 learn to deliver, 545 of 600 parcels delivered while learning, 70 fragile stacks hit. Never try: 1 robot, 21 parcels, 2 stacks. Try a little forever: 7, 92 and 8. Never stop trying: 30, 215 and 329.">
+        <defs>
+          <filter id="s4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="67" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s4cH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s4cL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s4cA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s4cN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s4cSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="236" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="250" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="264" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="278" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="292" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="306" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="320" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="334" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="348" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="362" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="376" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="390" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="404" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="418" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="432" cy="78" r="5" fill="#8DDDEC"/>
+        <circle cx="236" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="250" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="264" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="278" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="292" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="306" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="320" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="334" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="348" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="362" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="376" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="390" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="404" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="418" cy="93" r="5" fill="#8DDDEC"/>
+        <circle cx="432" cy="93" r="5" fill="#8DDDEC"/>
+        <rect x="470" y="72" width="130.8" height="26" rx="3" fill="#EFCBB3"/>
+        <rect x="680" y="72" width="25.2" height="26" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <circle cx="236" cy="126" r="5" fill="#8DDDEC"/>
+        <circle cx="250" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="264" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="278" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="292" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="306" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="320" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="334" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="348" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="362" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="376" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="390" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="404" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="418" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="432" cy="126" r="5" fill="#FFFFFF"/>
+        <circle cx="236" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="250" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="264" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="278" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="292" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="306" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="320" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="334" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="348" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="362" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="376" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="390" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="404" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="418" cy="141" r="5" fill="#FFFFFF"/>
+        <circle cx="432" cy="141" r="5" fill="#FFFFFF"/>
+        <rect x="470" y="120" width="5.04" height="26" rx="3" fill="#EFCBB3"/>
+        <rect x="680" y="120" width="3" height="26" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <circle cx="236" cy="174" r="5" fill="#8DDDEC"/>
+        <circle cx="250" cy="174" r="5" fill="#8DDDEC"/>
+        <circle cx="264" cy="174" r="5" fill="#8DDDEC"/>
+        <circle cx="278" cy="174" r="5" fill="#8DDDEC"/>
+        <circle cx="292" cy="174" r="5" fill="#8DDDEC"/>
+        <circle cx="306" cy="174" r="5" fill="#8DDDEC"/>
+        <circle cx="320" cy="174" r="5" fill="#8DDDEC"/>
+        <circle cx="334" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="348" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="362" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="376" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="390" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="404" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="418" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="432" cy="174" r="5" fill="#FFFFFF"/>
+        <circle cx="236" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="250" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="264" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="278" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="292" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="306" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="320" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="334" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="348" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="362" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="376" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="390" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="404" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="418" cy="189" r="5" fill="#FFFFFF"/>
+        <circle cx="432" cy="189" r="5" fill="#FFFFFF"/>
+        <rect x="470" y="168" width="22.08" height="26" rx="3" fill="#EFCBB3"/>
+        <rect x="680" y="168" width="3" height="26" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <circle cx="236" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="250" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="264" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="278" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="292" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="306" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="320" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="334" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="348" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="362" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="376" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="390" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="404" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="418" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="432" cy="222" r="5" fill="#8DDDEC"/>
+        <circle cx="236" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="250" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="264" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="278" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="292" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="306" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="320" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="334" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="348" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="362" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="376" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="390" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="404" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="418" cy="237" r="5" fill="#8DDDEC"/>
+        <circle cx="432" cy="237" r="5" fill="#8DDDEC"/>
+        <rect x="470" y="216" width="51.6" height="26" rx="3" fill="#EFCBB3"/>
+        <rect x="680" y="216" width="118.44" height="26" rx="3" fill="#FEF2F2" stroke="#FCA5A5"/>
+        </g>
+        <text class="s4cH" x="40" y="28">30 ROBOTS PER SETTING, 600 RUNS EACH</text>
+        <text class="s4cA" x="230" y="54">ROBOTS THAT LEARNED TO DELIVER</text>
+        <text class="s4cA" x="470" y="54">DELIVERED WHILE LEARNING</text>
+        <text class="s4cA" x="680" y="54">STACKS HIT WHILE LEARNING</text>
+        <text class="s4cL" x="210" y="90" text-anchor="end">Try a lot, then settle</text>
+        <text class="s4cL" x="608.8" y="90">545</text>
+        <text class="s4cL" x="713.2" y="90">70</text>
+        <text class="s4cL" x="210" y="138" text-anchor="end">Never try</text>
+        <text class="s4cL" x="483.04" y="138">21</text>
+        <text class="s4cL" x="691" y="138">2</text>
+        <text class="s4cL" x="210" y="186" text-anchor="end">Try a little, forever</text>
+        <text class="s4cL" x="500.08" y="186">92</text>
+        <text class="s4cL" x="691" y="186">8</text>
+        <text class="s4cL" x="210" y="234" text-anchor="end">Never stop trying</text>
+        <text class="s4cL" x="529.6" y="234">215</text>
+        <text class="s4cL" x="806.44" y="234">329</text>
+        <text class="s4cN" x="40" y="282">Averages of 30 seeds. Only the first row learns the route and also delivers most parcels on the way.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the last row learns the same route and pays far more for it</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two robots, one route, two very different bills<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The first and last rows both end with a robot that delivers. On average the first delivered 545 of 600 parcels while learning, and the last 215. The first hit 70 stacks, the last 329. If you only look at the finished route, they are the same robot.</p>
+        <p>This is the second half of the running question. The price of trying is paid during learning, by whoever is standing on the floor at the time. It belongs in the proposal next to the result.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Three ways to make trying cheaper<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>Try in a simulator.</strong> The 70 stacks on this page cost nothing, because the floor is made of numbers. It only helps if the simulator behaves like the real place. <a href="https://phoebefu6.github.io/learn-digital-twins-with-phoebe/">Digital Twins ↗</a> covers how to check that.
+        <strong>Forbid the worst actions.</strong> A rule outside the learner can block moves nobody should ever try. The learner explores what is left. <strong>Start from what people already do.</strong> Beginning with a sensible route, and trying small changes around it, avoids the long random stage. It can also keep the robot near an answer that is merely good, as the third preset shows.
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Trying a little is the setting people choose.</strong> When a steering group is asked how much a new system may experiment, the usual answer is a small, permanent share: it feels careful (constructed Skerry example). On this floor that setting fails for 23 of 30 robots, and costs little enough that nobody would notice. A short period of a lot of trying, in a place where mistakes are cheap, did better on both counts that matter.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run all six presets</strong> and fill in your own copy of the step 1 table. If a number differs from the page, reload the page and press the preset again.</li>
+      <li><strong>Find the smallest number of practice runs that still works.</strong> Try 100, 300, 600 and 1,200 with 30 seeds each.</li>
+      <li><strong>Do three updates by hand</strong> with the step button and check them against the panel.</li>
+      <li><strong>Find the discount where the robot changes its mind.</strong> Compare it with the 0.45 from session 3 and explain why a robot that is still learning needs a little more.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">1 · The robot that never tries parks 441 of 600 parcels on the overflow shelf. Why does it never find the packing bench?</p>
+      <button class="qopt" type="button">A · It found 2 points early, its best known move keeps leading there, and nothing ever makes it go anywhere else</button>
+      <button class="qopt" type="button">B · The bench is unreachable</button>
+      <button class="qopt" type="button">C · The learning rate is too low</button>
+      <button class="qopt" type="button">D · The discount is too low</button>
+      <p class="qwhy">With no trying, the first decent result becomes permanent. The update rule is fine. It never gets to see the evidence.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">2 · A move had a value of 2.00. The robot makes it again, gets 10 points and the run ends. The learning rate is 0.20. What is the new value?</p>
+      <button class="qopt" type="button">A · 10.00</button>
+      <button class="qopt" type="button">B · 2.20</button>
+      <button class="qopt" type="button">C · 3.60, because the surprise is 8.00 and a fifth of it is 1.60</button>
+      <button class="qopt" type="button">D · 12.00</button>
+      <p class="qwhy">Old value plus learning rate times surprise: 2.00 + 0.20 x (10.00 - 2.00) = 3.60. It is the second bar in the figure.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · Two robots end with the same route. One delivered 545 parcels while learning, the other 215. What should a proposal say?</p>
+      <button class="qopt" type="button">A · Nothing, because the finished route is the same</button>
+      <button class="qopt" type="button">B · Both the finished route and the bill for learning it, because somebody pays that bill while the robot is still learning</button>
+      <button class="qopt" type="button">C · Only the average of the two</button>
+      <button class="qopt" type="button">D · That the second robot is faulty</button>
+      <p class="qwhy">The result is judged after learning. The cost arrives during it.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Q-learning update and why behaviour can differ from what is learned</span><span class="note"><a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton and Barto, Reinforcement Learning, 2nd edition (2018) ↗</a>, section 6.5, page 131, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Convergence with probability 1, and its conditions</span><span class="note"><a href="https://doi.org/10.1007/BF00992698">Watkins and Dayan, Q-learning (1992) ↗</a>, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every value, verdict, count and curve on the bench</span><span class="note">Computed in your browser from a constructed floor, and matched value by value by a separate Python program, 2,250 values without a mismatch</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The floor, the points, the slip and the 60-move limit</span><span class="note">Constructed Skerry example</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Neural networks in place of the table</span><span class="note">Not covered here. See <a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning ↗</a> for how they are trained</span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The update</b><span>New = old + rate x (points + discount x best next - old).</span></div>
+      <div class="cheat-item"><b>First delivery</b><span>0 + 0.20 x (10 - 0) = 2.00. Second: 3.60. Tenth: 8.93.</span></div>
+      <div class="cheat-item"><b>Never trying</b><span>1 of 30 robots learns to deliver. The first decent result becomes permanent.</span></div>
+      <div class="cheat-item"><b>A little, forever</b><span>7 of 30. Careful-looking and usually stuck.</span></div>
+      <div class="cheat-item"><b>A lot, then settle</b><span>30 of 30, with 545 of 600 delivered on the way.</span></div>
+      <div class="cheat-item"><b>Two pairs of numbers</b><span>After learning: the route. While learning: the bill. Report both.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The points on this floor were chosen with care. Session 5 changes one line. Skerry's manager adds a small bonus for every step closer to the bench, to help the robot along. Points per run climb from 20 to 60, and deliveries fall to zero.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 4 of 6 · learn-reinforcement-learning-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="03-states-actions-and-rewards.html">← Prev: States, actions and rewards</a> &nbsp;·&nbsp; <a href="05-when-the-reward-teaches-the-wrong-thing.html">Next: When the reward teaches the wrong thing →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/rlg-live.js?v=2"></script>
+<script src="../assets/app.js?v=2"></script>
+</body>
+</html>

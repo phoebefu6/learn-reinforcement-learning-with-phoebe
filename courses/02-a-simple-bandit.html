@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Four offers, 4,000 visitors, five ways to share them. What regret is, how epsilon-greedy, UCB and Thompson sampling choose, and the cases where the method hardly matters.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="A simple bandit for offers and layouts - learn reinforcement learning with phoebe">
+<meta property="og:description" content="Session 2 of 6. An even split loses 150 orders finding out what Thompson sampling learns for 30. When offers are nearly tied, no method saves much.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/courses/02-a-simple-bandit.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A simple bandit for offers and layouts - learn reinforcement learning with phoebe">
+<meta name="twitter:description" content="Session 2 of 6. Four offers, 4,000 visitors, five methods, 100 launches each, computed in your browser.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 2 · A simple bandit for offers and layouts - learn reinforcement learning with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-reinforcement-learning-with-phoebe</a> / Session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Reinforcement Learning with Phoebe · Session 2 of 6</div>
+    <h1>A simple <span class="accent">bandit</span> for offers and layouts</h1>
+    <p class="sub">Skerry's app can show one of four offers to each visitor. One of them is better than the others and nobody knows which. Split the visitors evenly and three quarters of them see a worse offer for the whole launch. A bandit does something more natural: it keeps a tally, leans towards what is working, and keeps checking the rest. Tonight you run five methods against each other and count what each one costs.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Analysts, product, marketing</span>
+      <span class="chip audience">Browser, optional Python</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Regret, and three ways to choose</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: 100 launches</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Session 1 used a fixed habit: try each option a set number of times, then stop. That wastes tries on options that are clearly bad, and gives up on options that were only unlucky. A <strong>bandit</strong> is the technical name for a method that decides after every result what to do next. It fits when the choices are separate, there are only a few of them, and results come back quickly (constructed Skerry example: four offers, one visitor at a time).</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A number for the cost of finding out, called regret. Three rules for choosing that you can explain in one sentence each. The results of 1,500 simulated launches, including the ones where a clever method loses. And page 2 of Skerry's learning plan: which method, how much trying, and what would make you stop.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers regret</span>
+      <h2>What an even split keeps paying for</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">An even split is fair to the offers and hard on the visitors. Long after offer A has shown itself to be weak, a quarter of all visitors still see it. <strong>Regret</strong> puts a number on that: the orders lost compared with somebody who knew the best offer from the start.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 284" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bars of 4,000 visitors. An even split sends 25 percent to each of four offers and loses 150 orders. Thompson sampling sends about 84 percent to offer D, the best one, and loses 30.4 orders.">
+        <defs>
+          <filter id="s2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s2aH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s2aL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s2aS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s2aV { font: 800 18px Inter, sans-serif; fill: #662C05; }
+          .s2aN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s2aX { font: 800 18px Inter, sans-serif; fill: #991B1B; }
+        </style>
+        <g filter="url(#s2aSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="50" width="156" height="44" rx="4" fill="#FCF5F0"/>
+        <rect x="200" y="50" width="156" height="44" rx="4" fill="#FFFFFF"/>
+        <rect x="360" y="50" width="156" height="44" rx="4" fill="#EFCBB3"/>
+        <rect x="520" y="50" width="156" height="44" rx="4" fill="#8DDDEC"/>
+        <rect x="40" y="142" width="21.984" height="44" rx="4" fill="#FCF5F0"/>
+        <rect x="65.984" y="142" width="26.848" height="44" rx="4" fill="#FFFFFF"/>
+        <rect x="96.832" y="142" width="43.232" height="44" rx="4" fill="#EFCBB3"/>
+        <rect x="144.064" y="142" width="531.936" height="44" rx="4" fill="#8DDDEC"/>
+        <path d="M54 190V240H66" stroke="#D8CDC5"/>
+        <path d="M82 190V222H94" stroke="#D8CDC5"/>
+        <path d="M124 190V204H136" stroke="#D8CDC5"/>
+        </g>
+        <text class="s2aH" x="40" y="38">EVEN SPLIT: 4,000 VISITORS</text>
+        <text class="s2aL" x="118" y="77" text-anchor="middle">A 25%</text>
+        <text class="s2aL" x="278" y="77" text-anchor="middle">B 25%</text>
+        <text class="s2aL" x="438" y="77" text-anchor="middle">C 25%</text>
+        <text class="s2aL" x="598" y="77" text-anchor="middle">D 25%</text>
+        <text class="s2aX" x="710" y="72">150.0</text>
+        <text class="s2aS" x="710" y="90">orders lost</text>
+        <text class="s2aH" x="40" y="130">THOMPSON SAMPLING: THE SAME 4,000 VISITORS</text>
+        <text class="s2aL" x="118.448" y="169" text-anchor="middle">C 7%</text>
+        <text class="s2aL" x="410.032" y="169" text-anchor="middle">D 84%</text>
+        <text class="s2aV" x="710" y="164">30.4</text>
+        <text class="s2aS" x="710" y="182">orders lost</text>
+        <text class="s2aS" x="70" y="244">A 4%</text>
+        <text class="s2aS" x="98" y="226">B 5%</text>
+        <text class="s2aS" x="140" y="208">C 7%</text>
+        <text class="s2aS" x="300" y="208">offer D has the best true order rate: 11%, against 5%, 6% and 7%</text>
+        <text class="s2aN" x="40" y="268">Average of 100 simulated launches. Regret is the orders lost against showing D to everybody from the first visitor.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the width of the losing lanes is what you pay to find out</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>How regret is counted<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Offer D's true order rate is 11% and offer A's is 5%. Every visitor who sees A instead of D costs 0.06 of an order on average. Add that up over every visitor and you have the regret of a launch. An even split across 4,000 visitors loses exactly 150 orders. It would lose 300 over 8,000. It never improves, because it never uses what it learns.</p>
+        <p>No method reaches zero, because nobody knows the best offer at visitor 1. The aim is a curve that flattens: lose orders early, while finding out, and few later.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What regret leaves out<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In a simulation we know the true rates, so regret can be computed. In a real launch you never see it. You see orders, and you can estimate. That is one reason to simulate before launch: it is the only place where you can compare methods against the truth.</p>
+        <p>Regret also counts only orders. It says nothing about whether you can <em>explain</em> the result. A method that sent 84% of visitors to one offer has thin evidence about the other three. If you will need a clean estimate of the difference, run an experiment and accept the regret. <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/courses/b6-sequential-and-peeking.html">Experimentation, session b6 ↗</a> shows why an ordinary p-value cannot be read from bandit data.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers epsilon-greedy, UCB and Thompson sampling</span>
+      <h2>Three ways to lean towards the winner</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">All three methods keep the same tally: times shown, orders. They differ in one thing only, which is how they treat an offer they have not seen much of. In the figure, offer D has 2 orders from 20 visitors. Is that a 10% offer, or luck?</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four offers with their results so far: A 3 of 100, B 6 of 100, C 9 of 150, D 2 of 20. D has the widest range of plausible rates. Three rules use the same evidence: mostly the best with 1 in 10 random, upper confidence bound which adds a bonus for few tries, and Thompson sampling which draws one guess per offer and shows the highest.">
+        <defs>
+          <filter id="s2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s2bH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s2bL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s2bS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s2bN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s2bSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M178 78H241" stroke="#A85015" stroke-width="5"/>
+        <circle cx="200" cy="78" r="7" fill="#FFFFFF"/>
+        <path d="M198 122H279" stroke="#A85015" stroke-width="5"/>
+        <circle cx="230" cy="122" r="7" fill="#FFFFFF"/>
+        <path d="M203 166H269" stroke="#A85015" stroke-width="5"/>
+        <circle cx="230" cy="166" r="7" fill="#FFFFFF"/>
+        <path d="M189 210H424" stroke="#085868" stroke-width="5"/>
+        <circle cx="270" cy="210" r="7" fill="#8DDDEC"/>
+        <path d="M170 238H430"/>
+        <rect x="480" y="48" width="360" height="60" rx="8" transform="rotate(0.3 660 78)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="480" y="122" width="360" height="60" rx="8" transform="rotate(-0.3 660 152)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="480" y="196" width="360" height="60" rx="8" transform="rotate(0.3 660 226)" fill="#EBF9FC" stroke="#085868"/>
+        </g>
+        <text class="s2bH" x="40" y="28">THE SAME EVIDENCE, THREE WAYS TO CHOOSE THE NEXT VISITOR'S OFFER</text>
+        <text class="s2bL" x="40" y="77">Offer A</text>
+        <text class="s2bS" x="40" y="92">3 of 100</text>
+        <text class="s2bL" x="40" y="121">Offer B</text>
+        <text class="s2bS" x="40" y="136">6 of 100</text>
+        <text class="s2bL" x="40" y="165">Offer C</text>
+        <text class="s2bS" x="40" y="180">9 of 150</text>
+        <text class="s2bL" x="40" y="209">Offer D</text>
+        <text class="s2bS" x="40" y="224">2 of 20</text>
+        <text class="s2bS" x="170" y="256">0%</text>
+        <text class="s2bS" x="270" y="256" text-anchor="middle">10%</text>
+        <text class="s2bS" x="370" y="256" text-anchor="middle">20%</text>
+        <text class="s2bL" x="496" y="72">Mostly the best, sometimes random</text>
+        <text class="s2bS" x="496" y="92">usually D (10%), 1 in 10 any offer</text>
+        <text class="s2bL" x="496" y="146">Benefit of the doubt (UCB)</text>
+        <text class="s2bS" x="496" y="166">adds a bonus for few tries: D by a wide margin</text>
+        <text class="s2bL" x="496" y="220">Thompson sampling</text>
+        <text class="s2bS" x="496" y="240">draws one guess per bar, shows the highest guess</text>
+        <text class="s2bN" x="40" y="284">Dot: orders so far. Bar: the range of true rates that would still fit. D has the widest bar because it was shown 20 times.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a wide bar means you do not know yet, and each rule treats not knowing differently</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>One sentence each<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>Mostly the best, sometimes random</strong> (its technical name is epsilon-greedy): show the offer with the best tally, except 1 time in 10, when you show any offer at random. Simple, easy to explain, and it never stops spending that 1 in 10.
+        <strong>Benefit of the doubt</strong> (UCB, for upper confidence bound): score each offer by its tally plus a bonus that is large when it has been shown rarely, then show the highest score. Nothing is random. An offer has to be shown to lose its bonus.
+        <strong>Thompson sampling:</strong> for each offer, imagine the range of true rates that would fit its tally. Draw one guess from each range at random. Show the offer with the highest guess. An unknown offer sometimes draws high and gets a chance. A proven weak one almost never does.
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the literature says about which is better<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Chapelle and Li compared Thompson sampling with UCB on simulated and real advertising data in 2011 and found it highly competitive, in some cases clearly better. They also found it coped better when results arrive late. A random draw spreads the visitors out while you wait. UCB sends everybody to the same offer until the tally changes.</p>
+        <p>Sutton and Barto say Thompson sampling often performs about as well as the best of the simple methods, and that UCB is harder to carry over to larger problems than epsilon-greedy. Nobody claims one winner for every case. The results below are for these four offers and 4,000 visitors, with the textbook version of UCB. Your numbers will differ.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>News stories on a front page.</strong> Li, Chu, Langford and Schapire (2010) worked on choosing which story to feature for each visitor to Yahoo's front page. Their method also looked at who the visitor was, which is called a <strong>contextual bandit</strong>. It got 12.5% more clicks than a standard bandit that ignored the visitor. Read the small print, because this figure is often quoted without it: it was measured by replaying more than 33 million logged visits where stories had been shown at random, not by a live launch, and the comparison is with another bandit, not with an editor.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers when the method matters</span>
+      <h2>When it hardly matters, and when it fails</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">The same five methods, three different worlds. Look at the columns before the rows. Which world you are in changes the loss far more than which method you pick.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 322" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Orders lost by five methods in three worlds. One clear winner: even split 150, test then pick 44.7, one in ten at random 45.6, UCB 113.5, Thompson 30.4. Nearly tied: 30, 21.6, 21.1, 28.3, 22.2. Winner changes halfway: 150, 138.7, 118.2, 118.8, 98.5.">
+        <defs>
+          <filter id="s2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s2cH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s2cL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s2cB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s2cW { font: 800 12px Inter, sans-serif; fill: #FFFFFF; }
+          .s2cN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s2cSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="250" y="68" width="160" height="36" rx="5" fill="#A85015" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="420" y="68" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="590" y="68" width="160" height="36" rx="5" fill="#A85015" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="250" y="110" width="160" height="36" rx="5" fill="#FCF5F0" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="420" y="110" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="590" y="110" width="160" height="36" rx="5" fill="#A85015" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="250" y="152" width="160" height="36" rx="5" fill="#FCF5F0" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="420" y="152" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#085868" stroke-width="3"/>
+        <rect x="590" y="152" width="160" height="36" rx="5" fill="#EFCBB3" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="250" y="194" width="160" height="36" rx="5" fill="#EFCBB3" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="420" y="194" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="590" y="194" width="160" height="36" rx="5" fill="#EFCBB3" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="250" y="236" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#085868" stroke-width="3"/>
+        <rect x="420" y="236" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1"/>
+        <rect x="590" y="236" width="160" height="36" rx="5" fill="#EFCBB3" stroke="#085868" stroke-width="3"/>
+        </g>
+        <text class="s2cH" x="40" y="28">ORDERS LOST, AVERAGE OF 100 LAUNCHES</text>
+        <text class="s2cL" x="330" y="56" text-anchor="middle">One clear winner</text>
+        <text class="s2cL" x="500" y="56" text-anchor="middle">Nearly tied</text>
+        <text class="s2cL" x="670" y="56" text-anchor="middle">Winner changes</text>
+        <text class="s2cL" x="226" y="92" text-anchor="end">Even split</text>
+        <text class="s2cW" x="330" y="91" text-anchor="middle">150.0</text>
+        <text class="s2cL" x="500" y="91" text-anchor="middle">30.0</text>
+        <text class="s2cW" x="670" y="91" text-anchor="middle">150.0</text>
+        <text class="s2cL" x="226" y="134" text-anchor="end">Test 1,000, then pick</text>
+        <text class="s2cL" x="330" y="133" text-anchor="middle">44.7</text>
+        <text class="s2cL" x="500" y="133" text-anchor="middle">21.6</text>
+        <text class="s2cW" x="670" y="133" text-anchor="middle">138.7</text>
+        <text class="s2cL" x="226" y="176" text-anchor="end">1 in 10 at random</text>
+        <text class="s2cL" x="330" y="175" text-anchor="middle">45.6</text>
+        <text class="s2cL" x="500" y="175" text-anchor="middle">21.1</text>
+        <text class="s2cL" x="670" y="175" text-anchor="middle">118.2</text>
+        <text class="s2cL" x="226" y="218" text-anchor="end">UCB</text>
+        <text class="s2cL" x="330" y="217" text-anchor="middle">113.5</text>
+        <text class="s2cL" x="500" y="217" text-anchor="middle">28.3</text>
+        <text class="s2cL" x="670" y="217" text-anchor="middle">118.8</text>
+        <text class="s2cL" x="226" y="260" text-anchor="end">Thompson</text>
+        <text class="s2cL" x="330" y="259" text-anchor="middle">30.4</text>
+        <text class="s2cL" x="500" y="259" text-anchor="middle">22.2</text>
+        <text class="s2cL" x="670" y="259" text-anchor="middle">98.5</text>
+        <text class="s2cB" x="774" y="264">heavy outline:</text>
+        <text class="s2cB" x="774" y="280">lowest here</text>
+        <text class="s2cN" x="40" y="306">Middle column: every method loses little, because showing the wrong offer hardly matters when all four are close.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the size of the gap between offers matters more than the method</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Three lessons from fifteen numbers<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>Nearly tied offers are cheap to get wrong.</strong> When the rates run from 8.0% to 9.5%, even the worst method loses 30 orders in 4,000 visitors. In 16 of the 100 launches Thompson sampling did worse than the even split. Do not build anything clever for this case.
+        <strong>Careful can be expensive.</strong> UCB loses 113.5 orders in the easy world, against 30.4 for Thompson. With order rates this low its bonus stays large for a long time, so it keeps giving weak offers the benefit of the doubt.
+        <strong>A verdict goes stale.</strong> When the best offer changes halfway, testing first and then picking loses 138.7, close to never learning at all. It picked correctly, and then stopped looking.
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The average hides the bad launches<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Test 1,000 and then pick loses 44.7 orders on average in the easy world. Almost no single launch looks like that. In 94 of 100 it picked D and lost exactly 37.5. In the other 6 it picked the wrong offer and lost 157.5, more than an even split. The average mixes the two.</p>
+        <p>Mostly the best with 1 in 10 at random has the same problem: 12 of its 100 launches lost more than 100 orders, because it fell for an early lucky offer and took a long time to leave it. Thompson sampling had 1. When you compare methods, ask for the bad launches as well as the average.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · run the launches</span>
+      <h2>A hundred launches per method</h2>
+      <span class="tag demo">★ 22 min · analysts, product, marketing</span>
+    </div>
+    <p class="lede">First guess, then press. The widget runs each method 100 times against the same true rates and reports the orders lost. The methods never see the rates.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A four-step loop for each visitor: look at the tally per offer, choose to try or use, show the offer and wait for the result, add one line to the tally. Then the next visitor.">
+        <defs>
+          <filter id="s2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="37" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s2dH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s2dL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s2dB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s2dN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s2dSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="60" width="150" height="70" rx="8" transform="rotate(-0.5 115 95)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="250" y="60" width="150" height="70" rx="8" transform="rotate(0.5 325 95)" fill="#FFFFFF"/>
+        <rect x="460" y="60" width="150" height="70" rx="8" transform="rotate(-0.4 535 95)" fill="#FFFFFF"/>
+        <rect x="670" y="60" width="170" height="70" rx="8" transform="rotate(0.4 755 95)" fill="#8DDDEC" stroke="#085868"/>
+        <path d="M194 95H242" marker-end="url(#s2dAr)"/>
+        <path d="M404 95H452" marker-end="url(#s2dAr)"/>
+        <path d="M614 95H662" marker-end="url(#s2dAr)"/>
+        <path d="M755 136C755 190 115 190 115 138" stroke="#085868" marker-end="url(#s2dAr)"/>
+        </g>
+        <text class="s2dH" x="40" y="30">ONE VISITOR, ONE LAP</text>
+        <text class="s2dL" x="56" y="90">1 · look at the</text>
+        <text class="s2dL" x="56" y="108">tally per offer</text>
+        <text class="s2dL" x="266" y="90">2 · choose: try</text>
+        <text class="s2dL" x="266" y="108">or use</text>
+        <text class="s2dL" x="476" y="90">3 · show it, wait</text>
+        <text class="s2dL" x="476" y="108">for the result</text>
+        <text class="s2dL" x="686" y="90">4 · add one line</text>
+        <text class="s2dL" x="686" y="108">to the tally</text>
+        <text class="s2dB" x="435" y="196" text-anchor="middle">4,000 laps in one launch</text>
+        <text class="s2dN" x="40" y="224">The tally is two numbers per offer: times shown, orders. That is all the memory a simple bandit needs.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the whole method is a tally and a rule for choosing</figcaption>
+    </figure>
+
+    <div id="rlg-bandit"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write your guess before pressing.</strong> Rank the five methods for the first world, one clear winner. Most people put the even split last, which is right, and put UCB near the top, which is not.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · my ranking, one clear winner</span>least orders lost:   1. ____________________
+                     2. ____________________
+                     3. ____________________
+                     4. ____________________
+most orders lost:    5. ____________________</div>
+      </div>
+      <div class="step">
+        <p><strong>Press Run 100 launches.</strong> Read the average first, then the middle 80 range next to it. The wide range on <em>mostly the best, 1 in 10 at random</em>, from 15.3 to 128.3, says a single launch could go either way.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · one clear winner, orders lost</span>method                              average   middle 80 launches
+even split, all the way             150.0     150.0 to 150.0
+test 1,000, then pick one            44.7      37.5 to 37.5
+mostly the best, 1 in 10 random      45.6      15.3 to 128.3
+benefit of the doubt (UCB)          113.5     102.0 to 124.4
+Thompson sampling                    30.4      17.8 to 49.0</div>
+      </div>
+      <div class="step">
+        <p><strong>Switch to Nearly tied and run again.</strong> The losses fall to between 21.1 and 30.0 and the ranking shuffles. Ask the room whether any of these differences would be worth a week of engineering.</p>
+      </div>
+      <div class="step">
+        <p><strong>Switch to The winner changes halfway.</strong> Everything gets worse. Thompson sampling is still lowest at 98.5, and it is still slow to notice: it had 2,000 visitors of evidence for D when B became the best. A method that should follow a moving target has to forget old results on purpose.</p>
+      </div>
+      <div class="step">
+        <p><strong>Read the whole method as code.</strong> This is a complete epsilon-greedy bandit with nothing to install. It tests five amounts of trying, 200 launches each. It uses Python's own random numbers, so 0.1 gives 50.1 here and 45.6 in the widget: same method, different draws. Look at the first line of output. With no trying at all, the first offer to bring in an order looks best and keeps every later visitor. That is usually offer A, the weakest, only because it is first in the list.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · epsilon_greedy.py, with its real output</span>import random
+RATES = [0.05, 0.06, 0.07, 0.11]          # the truth, hidden from the method
+random.seed(7)
+
+def launch(try_rate, visitors=4000):
+    shown, orders, lost = [0] * 4, [0] * 4, 0.0
+    for v in range(visitors):
+        if v &lt; 4:
+            a = v                          # show each offer once
+        elif random.random() &lt; try_rate:
+            a = random.randrange(4)        # try
+        else:
+            a = max(range(4), key=lambda i: orders[i] / shown[i])   # use
+        shown[a] += 1
+        orders[a] += random.random() &lt; RATES[a]
+        lost += max(RATES) - RATES[a]
+    return lost
+
+for rate in (0, 0.01, 0.1, 0.3, 1):
+    runs = [launch(rate) for _ in range(200)]
+    print(f"try {rate:&lt;5} orders lost {sum(runs) / 200:6.1f}   worst launch {max(runs):6.1f}")
+
+# try 0     orders lost  205.3   worst launch  239.9
+# try 0.01  orders lost  133.9   worst launch  239.3
+# try 0.1   orders lost   50.1   worst launch  209.7
+# try 0.3   orders lost   58.5   worst launch  167.2
+# try 1     orders lost  149.9   worst launch  153.7</div>
+      </div>
+      <div class="step">
+        <p><strong>Write page 2 of Skerry's learning plan.</strong></p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · offer plan (constructed Skerry example)</span>method:          Thompson sampling over four offers
+reward:          an order within the same visit
+floor:           every offer keeps at least 5% of visitors, so a change can be noticed
+stop looking at: an offer that is still far behind after 1,000 visitors
+restart when:    the season, price or page changes
+not for:         anything we must explain with a clean estimate; run an experiment</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run all three worlds twice</strong> and confirm the numbers do not change. The random draws are seeded, so a result you cannot reproduce means something else changed.</li>
+      <li><strong>Change one line of the Python.</strong> Set the rates to four numbers from your own work and find the amount of trying with the lowest loss.</li>
+      <li><strong>Add forgetting.</strong> Multiply both tallies by 0.999 after every visitor, make the best offer change halfway, and see whether the loss drops.</li>
+      <li><strong>Find one place at work</strong> where a losing option kept its full share for weeks. Estimate its regret with one multiplication.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · An even split across four offers loses 150 orders in 4,000 visitors. What happens to its loss over 8,000?</p>
+      <button class="qopt" type="button">A · It stays at 150, because the best offer is known by then</button>
+      <button class="qopt" type="button">B · It falls, because the evidence is stronger</button>
+      <button class="qopt" type="button">C · It doubles to 300: the split never uses what it learns, so every extra visitor costs the same</button>
+      <button class="qopt" type="button">D · It cannot be known</button>
+      <p class="qwhy">Regret only flattens if the method acts on the evidence. An even split collects evidence and ignores it until somebody stops the launch.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Four offers have true rates between 8.0% and 9.5%. Which method should Skerry build?</p>
+      <button class="qopt" type="button">A · The simplest one: every method loses between 21 and 30 orders here, so the choice hardly matters</button>
+      <button class="qopt" type="button">B · UCB, because close offers need the most care</button>
+      <button class="qopt" type="button">C · Whichever has the lowest average on the page</button>
+      <button class="qopt" type="button">D · None, because the offers cannot be compared</button>
+      <p class="qwhy">When options are nearly tied, choosing wrongly is cheap. Spend the effort on finding a better offer.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · The 12.5% click gain in the Yahoo paper is often quoted as a live result. What did the paper measure?</p>
+      <button class="qopt" type="button">A · A live launch against an editor's choices</button>
+      <button class="qopt" type="button">B · A survey of readers</button>
+      <button class="qopt" type="button">C · A simulation with invented visitors</button>
+      <button class="qopt" type="button">D · A replay of logged visits where stories had been shown at random, compared with a bandit that ignored who the visitor was</button>
+      <p class="qwhy">Replay on random traffic is a careful method, and the paper proves why it works. It is still not a live launch, and the baseline was another bandit.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Epsilon-greedy and UCB, and how Thompson sampling compares</span><span class="note"><a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton and Barto, Reinforcement Learning, 2nd edition (2018) ↗</a>, chapter 2, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Thompson sampling against UCB, and delayed feedback</span><span class="note"><a href="https://papers.nips.cc/paper_files/paper/2011/hash/e53a0a2978c28872a4505bdb51db06dc-Abstract.html">Chapelle and Li (2011) ↗</a>, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The contextual bandit on Yahoo's front page, its 12.5% and how it was measured</span><span class="note"><a href="https://arxiv.org/abs/1003.0146">Li, Chu, Langford and Schapire (2010) ↗</a>, abstract and section 5, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every orders-lost figure in the widget</span><span class="note">Computed in your browser from a constructed floor, and matched value by value by a separate Python program. The gamma draws inside Thompson sampling follow Marsaglia and Tsang (2000)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The four offers and their true rates</span><span class="note">Constructed Skerry example</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Ranking whole catalogues, and testing properly</span><span class="note">Left to <a href="https://phoebefu6.github.io/learn-recommendation-with-phoebe/">Recommendation ↗</a> and <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Experimentation ↗</a></span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Regret</b><span>Orders lost against someone who knew the best offer from the start. Even split: 150 in 4,000 visitors.</span></div>
+      <div class="cheat-item"><b>Epsilon-greedy</b><span>Best tally, except 1 in 10 at random. Easy to explain. Can follow an early lucky offer.</span></div>
+      <div class="cheat-item"><b>UCB</b><span>Tally plus a bonus for few tries. Careful, and slow when order rates are low.</span></div>
+      <div class="cheat-item"><b>Thompson sampling</b><span>One random guess per offer from what still fits. Highest guess is shown. 30.4 lost.</span></div>
+      <div class="cheat-item"><b>Look at the gap first</b><span>Nearly tied offers: 21 to 30 lost whatever you do. Find a better offer instead.</span></div>
+      <div class="cheat-item"><b>Verdicts go stale</b><span>Keep a small share for every offer, or you will not notice when the best one changes.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>A bandit treats every visitor as a fresh start. A robot cannot: where it goes now decides where it can go next. Session 3 gives that a vocabulary of three words, state, action and reward, and one number, the discount, that decides whether the robot takes 2 points nearby or 10 points further away.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 2 of 6 · learn-reinforcement-learning-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="01-try-or-use-what-you-know.html">← Prev: Try, or use what you know</a> &nbsp;·&nbsp; <a href="03-states-actions-and-rewards.html">Next: States, actions and rewards →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/rlg-live.js?v=2"></script>
+<script src="../assets/app.js?v=2"></script>
+</body>
+</html>

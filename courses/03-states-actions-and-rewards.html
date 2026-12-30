@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. The vocabulary behind every learning robot: what a state must contain, what a reward should say, and how a discount decides between 2 points nearby and 10 points far away.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="States, actions and rewards - learn reinforcement learning with phoebe">
+<meta property="og:description" content="Session 3 of 6. A state is good enough when it separates situations that need different actions. The discount decides how far a reward can pull.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/courses/03-states-actions-and-rewards.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="States, actions and rewards - learn reinforcement learning with phoebe">
+<meta name="twitter:description" content="Session 3 of 6. State, action, reward and discount, on one warehouse floor.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 3 · States, actions and rewards - learn reinforcement learning with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-reinforcement-learning-with-phoebe</a> / Session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Reinforcement Learning with Phoebe · Session 3 of 6</div>
+    <h1>States, <span class="accent">actions</span> and rewards</h1>
+    <p class="sub">Before a robot can learn anything, somebody has to write down what it can see, what it can do and what counts as good. That takes about six lines. It looks like paperwork, and it decides almost everything: a learner will do exactly what those six lines ask for, including the parts you did not mean. Tonight you write the six lines for Skerry's floor robot.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Core</span>
+      <span class="chip audience">Leaders, analysts, builders</span>
+      <span class="chip audience">Browser, optional Python</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · State, reward, discount</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: write the spec</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">In session 2 every visitor was a fresh start. On Skerry's floor each move decides where the next one begins, so the choices form a <strong>chain</strong>. Textbooks call the written-down version a Markov decision process. The name is heavier than the idea. It is a list: the situations, the moves, what each move leads to, and the points (constructed Skerry example).</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Three words you can use precisely in a meeting: state, action, reward. A test for whether a state has enough in it. An understanding of the discount good enough to predict when a robot will be lazy. And page 3 of Skerry's learning plan: the six-line spec that the robot in session 4 learns from.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers states and actions</span>
+      <h2>What the robot knows when it chooses</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A <strong>state</strong> is everything the learner is told about its situation at the moment it chooses. An <strong>action</strong> is one of the things it can do next. On this floor the state is the tile, and there are four actions.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 334" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Skerry floor, six tiles wide and four deep, with shelving, a packing bench at the top right, an overflow shelf on the left, a fragile stack beside the bench and a scan gate. The state is the tile the robot is on. If battery level changed the right action, it would have to be part of the state too.">
+        <defs>
+          <filter id="s3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="41" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s3aH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s3aL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s3aS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s3aB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s3aA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s3aN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s3aSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="46" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="46" width="59" height="59" rx="4" fill="#8DDDEC" stroke="#085868" stroke-width="1.6"/>
+        <rect x="40" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#883B07" stroke-dasharray="5 4" stroke-width="1.6"/>
+        <rect x="102" y="108" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="108" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="108" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="40" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="170" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="40" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="102" y="232" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="164" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="226" y="232" width="59" height="59" rx="4" fill="#F0EAE6" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="288" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <rect x="350" y="232" width="59" height="59" rx="4" fill="#FFFFFF" stroke="#D8CDC5" stroke-width="1.6"/>
+        <g transform="translate(193.5 199) scale(1.0)"><rect x="-15" y="-12" width="30" height="24" rx="6" fill="#8DDDEC"/><path d="M-9 17h4M5 17h4M0 -12v-7"/><circle cx="-6" cy="-1" r="2" fill="#241A14"/><circle cx="6" cy="-1" r="2" fill="#241A14"/></g>
+        <rect x="470" y="56" width="370" height="96" rx="10" transform="rotate(0.3 655 104)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="470" y="176" width="370" height="96" rx="10" transform="rotate(-0.3 655 224)" fill="#EBF9FC" stroke="#085868"/>
+        </g>
+        <text class="s3aH" x="40" y="28">THE SKERRY FLOOR: 24 TILES, 4 OF THEM SHELVING</text>
+        <text class="s3aS" x="317.5" y="80" text-anchor="middle">fragile</text>
+        <text class="s3aB" x="379.5" y="80" text-anchor="middle">BENCH</text>
+        <text class="s3aA" x="69.5" y="142" text-anchor="middle">overflow</text>
+        <text class="s3aS" x="131.5" y="142" text-anchor="middle">shelving</text>
+        <text class="s3aS" x="255.5" y="142" text-anchor="middle">shelving</text>
+        <text class="s3aS" x="317.5" y="204" text-anchor="middle">gate</text>
+        <text class="s3aS" x="131.5" y="266" text-anchor="middle">shelving</text>
+        <text class="s3aS" x="255.5" y="266" text-anchor="middle">shelving</text>
+        <text class="s3aL" x="488" y="82">State the robot has: which tile it is on</text>
+        <text class="s3aS" x="488" y="104">row 3, column 3. From here, the four moves always</text>
+        <text class="s3aS" x="488" y="122">lead to the same places, with the same chance of a slip.</text>
+        <text class="s3aS" x="488" y="140">That is enough to choose well.</text>
+        <text class="s3aL" x="488" y="202">If the battery mattered, this would be too little</text>
+        <text class="s3aS" x="488" y="224">Same tile, full battery: go to the bench.</text>
+        <text class="s3aS" x="488" y="242">Same tile, nearly empty: go and charge.</text>
+        <text class="s3aS" x="488" y="260">One tile, two right answers: battery belongs in the state.</text>
+        <text class="s3aN" x="40" y="318">Rule of thumb: if two situations need different actions, the state must be able to tell them apart.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a state is good enough when it separates situations that need different actions</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The test for a good state<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Sutton and Barto say a state should include everything about the past that makes a difference to the future. When it does, it has the <strong>Markov property</strong>, and the learner does not need to remember how it got there.</p>
+        <p>In plain words: find two situations that need different actions. If the state cannot tell them apart, it is too small. The robot will learn one compromise for both and be wrong in at least one. No amount of training repairs that. The information is simply missing.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why not put everything in the state?<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Because every extra detail multiplies the number of situations to learn about. Skerry's floor has 18 tiles where the robot can choose. Add ten battery levels and there are 180 situations. Add twelve hours of the day and there are 2,160, each one needing its own tries.</p>
+        <p>A table with one row per situation works for small problems like this one. Large problems replace the table with a neural network that guesses values for situations it has never seen. How such networks are built and trained is taught in <a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning ↗</a>. The ideas on this page stay the same.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The robot that was good on Mondays.</strong> A picking robot does well for a week and badly the next (constructed Skerry example). The cause turns out to be a door. On some days it is open and the short route works. The robot's state was its tile and nothing else, so an open door and a closed door looked identical to it. Adding one yes-or-no fact to the state fixed what a month of extra training had not.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers reward and runs</span>
+      <h2>The reward says what you want</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A <strong>reward</strong> is a number the learner receives after an action. It is the only message about your goal that ever reaches it. On Skerry's floor most moves earn 0. The packing bench pays 10. The overflow shelf, where parcels wait for somebody to pick them up later, pays 2. Bumping into the fragile stack costs 5.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A run of five moves: right, right, right, up, up. The first four earn 0 points and the fifth reaches the packing bench and earns 10.">
+        <defs>
+          <filter id="s3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s3bH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s3bL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s3bS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s3bB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s3bA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s3bN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s3bM { font: 600 11.5px Inter, sans-serif; fill: #241A14; }
+        </style>
+        <g filter="url(#s3bSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="58" width="112" height="46" rx="8" transform="rotate(-0.8 96 81)" fill="#FFFFFF"/>
+        <path d="M96 108V134" marker-end="url(#s3bAr)"/>
+        <rect x="56" y="140" width="80" height="32" rx="16" transform="rotate(0.8 96 156)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M96 176V200" marker-end="url(#s3bAr)"/>
+        <circle cx="96" cy="222" r="17" fill="#FFFFFF"/>
+        <path d="M154 81H174" marker-end="url(#s3bAr)"/>
+        <rect x="178" y="58" width="112" height="46" rx="8" transform="rotate(0.6 234 81)" fill="#FFFFFF"/>
+        <path d="M234 108V134" marker-end="url(#s3bAr)"/>
+        <rect x="194" y="140" width="80" height="32" rx="16" transform="rotate(-0.6 234 156)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M234 176V200" marker-end="url(#s3bAr)"/>
+        <circle cx="234" cy="222" r="17" fill="#FFFFFF"/>
+        <path d="M292 81H312" marker-end="url(#s3bAr)"/>
+        <rect x="316" y="58" width="112" height="46" rx="8" transform="rotate(-0.5 372 81)" fill="#FFFFFF"/>
+        <path d="M372 108V134" marker-end="url(#s3bAr)"/>
+        <rect x="332" y="140" width="80" height="32" rx="16" transform="rotate(0.8 372 156)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M372 176V200" marker-end="url(#s3bAr)"/>
+        <circle cx="372" cy="222" r="17" fill="#FFFFFF"/>
+        <path d="M430 81H450" marker-end="url(#s3bAr)"/>
+        <rect x="454" y="58" width="112" height="46" rx="8" transform="rotate(0.7 510 81)" fill="#FFFFFF"/>
+        <path d="M510 108V134" marker-end="url(#s3bAr)"/>
+        <rect x="470" y="140" width="80" height="32" rx="16" transform="rotate(-0.8 510 156)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M510 176V200" marker-end="url(#s3bAr)"/>
+        <circle cx="510" cy="222" r="17" fill="#FFFFFF"/>
+        <path d="M568 81H588" marker-end="url(#s3bAr)"/>
+        <rect x="592" y="58" width="112" height="46" rx="8" transform="rotate(-0.6 648 81)" fill="#FFFFFF"/>
+        <path d="M648 108V134" marker-end="url(#s3bAr)"/>
+        <rect x="608" y="140" width="80" height="32" rx="16" transform="rotate(0.5 648 156)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M648 176V200" marker-end="url(#s3bAr)"/>
+        <circle cx="648" cy="222" r="17" fill="#8DDDEC" stroke="#085868"/>
+        <path d="M706 81H738" marker-end="url(#s3bAr)"/>
+        <rect x="744" y="58" width="96" height="46" rx="8" transform="rotate(0.5 792 81)" fill="#8DDDEC" stroke="#085868"/>
+        </g>
+        <text class="s3bH" x="40" y="28">ONE RUN, MOVE BY MOVE</text>
+        <text class="s3bM" x="96" y="86" text-anchor="middle">row 3, col 3</text>
+        <text class="s3bA" x="96" y="160" text-anchor="middle">right</text>
+        <text class="s3bL" x="96" y="226" text-anchor="middle">0</text>
+        <text class="s3bM" x="234" y="86" text-anchor="middle">row 3, col 4</text>
+        <text class="s3bA" x="234" y="160" text-anchor="middle">right</text>
+        <text class="s3bL" x="234" y="226" text-anchor="middle">0</text>
+        <text class="s3bM" x="372" y="86" text-anchor="middle">row 3, col 5</text>
+        <text class="s3bA" x="372" y="160" text-anchor="middle">right</text>
+        <text class="s3bL" x="372" y="226" text-anchor="middle">0</text>
+        <text class="s3bM" x="510" y="86" text-anchor="middle">row 3, col 6</text>
+        <text class="s3bA" x="510" y="160" text-anchor="middle">up</text>
+        <text class="s3bL" x="510" y="226" text-anchor="middle">0</text>
+        <text class="s3bM" x="648" y="86" text-anchor="middle">row 2, col 6</text>
+        <text class="s3bA" x="648" y="160" text-anchor="middle">up</text>
+        <text class="s3bL" x="648" y="226" text-anchor="middle">10</text>
+        <text class="s3bB" x="792" y="86" text-anchor="middle">BENCH</text>
+        <text class="s3bL" x="744" y="150">ACTION</text>
+        <text class="s3bS" x="744" y="167">the robot chooses</text>
+        <text class="s3bL" x="744" y="218">REWARD</text>
+        <text class="s3bS" x="744" y="235">the floor answers</text>
+        <text class="s3bN" x="40" y="272">Ten points arrive on the fifth move. The first four earn nothing, and without them there would be no ten.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - state, action, reward, repeated until the run ends</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Pay for the result, not for the method<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Sutton and Barto give a rule worth pinning to a wall: the reward is your way of telling the learner <strong>what</strong> to achieve, not <strong>how</strong> to achieve it. Their example is chess. Reward winning. If you reward taking pieces, the learner may find a way to take pieces and lose the game.</p>
+        <p>The overflow shelf is a small, honest version of this problem. Somebody decided that a parked parcel is better than a lost one, so it pays 2. That is reasonable. It also creates a second place where the robot can feel successful. Watch what it does in session 4.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Runs, and why they need a limit<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>One attempt from start to finish is a <strong>run</strong> (textbooks say episode). On this floor a run ends at the packing bench, at the overflow shelf, or after 60 moves. The limit matters early on, when the robot wanders and might never arrive.</p>
+        <p>Some problems have no natural end, such as keeping a building cool. Those are called continuing tasks, and there the discount in Part 3 does more of the work. It keeps an endless sum of rewards finite.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Rewarding the parts.</strong> The textbook's section on designing rewards, written for people who build these systems, makes a point that surprises many teams. Adding well-meant extra rewards for steps along the way can lead the learner to behave differently from what was intended, and it may never reach the real goal. Session 5 shows that happening on this floor, with two different well-meant rewards.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the discount and delayed reward</span>
+      <h2>A reward later is worth less now</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">The <strong>discount</strong> is a number between 0 and 1. Every move of waiting multiplies a reward by it once. At 0.95, ten points four waits away are worth 8.15 now. At 0.30 they are worth 0.08.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 308" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ten points shrink with waiting. At a discount of 0.95 they are worth 10, 9.50, 9.03, 8.57 and 8.15 after zero to four waits. At 0.30 they are worth 10, 3, 0.90, 0.27 and 0.08.">
+        <defs>
+          <filter id="s3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="47" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s3cH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s3cL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s3cS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s3cN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s3cSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M40 224H400"/>
+        <rect x="52" y="69" width="46" height="155" rx="3" fill="#EFCBB3"/>
+        <rect x="122" y="76.75" width="46" height="147.25" rx="3" fill="#EFCBB3"/>
+        <rect x="192" y="84.035" width="46" height="139.965" rx="3" fill="#EFCBB3"/>
+        <rect x="262" y="91.165" width="46" height="132.835" rx="3" fill="#EFCBB3"/>
+        <rect x="332" y="97.675" width="46" height="126.325" rx="3" fill="#8DDDEC" stroke="#085868"/>
+        <path d="M480 224H840"/>
+        <rect x="492" y="69" width="46" height="155" rx="3" fill="#EFCBB3"/>
+        <rect x="562" y="177.5" width="46" height="46.5" rx="3" fill="#EFCBB3"/>
+        <rect x="632" y="210.05" width="46" height="13.95" rx="3" fill="#EFCBB3"/>
+        <rect x="702" y="219.815" width="46" height="4.185" rx="3" fill="#EFCBB3"/>
+        <rect x="772" y="222" width="46" height="2" rx="3" fill="#8DDDEC" stroke="#085868"/>
+        </g>
+        <text class="s3cH" x="40" y="28">DISCOUNT 0.95: PATIENT</text>
+        <text class="s3cL" x="75" y="62" text-anchor="middle">10</text>
+        <text class="s3cS" x="75" y="242" text-anchor="middle">now</text>
+        <text class="s3cL" x="145" y="69.75" text-anchor="middle">9.50</text>
+        <text class="s3cS" x="145" y="242" text-anchor="middle">1 wait</text>
+        <text class="s3cL" x="215" y="77.035" text-anchor="middle">9.03</text>
+        <text class="s3cS" x="215" y="242" text-anchor="middle">2 waits</text>
+        <text class="s3cL" x="285" y="84.165" text-anchor="middle">8.57</text>
+        <text class="s3cS" x="285" y="242" text-anchor="middle">3 waits</text>
+        <text class="s3cL" x="355" y="90.675" text-anchor="middle">8.15</text>
+        <text class="s3cS" x="355" y="242" text-anchor="middle">4 waits</text>
+        <text class="s3cH" x="480" y="28">DISCOUNT 0.30: IMPATIENT</text>
+        <text class="s3cL" x="515" y="62" text-anchor="middle">10</text>
+        <text class="s3cS" x="515" y="242" text-anchor="middle">now</text>
+        <text class="s3cL" x="585" y="170.5" text-anchor="middle">3.00</text>
+        <text class="s3cS" x="585" y="242" text-anchor="middle">1 wait</text>
+        <text class="s3cL" x="655" y="203.05" text-anchor="middle">0.90</text>
+        <text class="s3cS" x="655" y="242" text-anchor="middle">2 waits</text>
+        <text class="s3cL" x="725" y="212.815" text-anchor="middle">0.27</text>
+        <text class="s3cS" x="725" y="242" text-anchor="middle">3 waits</text>
+        <text class="s3cL" x="795" y="215" text-anchor="middle">0.08</text>
+        <text class="s3cS" x="795" y="242" text-anchor="middle">4 waits</text>
+        <text class="s3cN" x="40" y="272">What 10 points at the packing bench are worth from further and further away. The bench is 4 waits from the start.</text>
+        <text class="s3cN" x="40" y="292">The overflow shelf, 2 points and 2 waits away, is worth 1.80 to the patient robot and 0.18 to the impatient one.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the discount decides whether a far reward is worth walking to</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The discount is a choice, and it changes the answer<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>With a discount of 0.95 the packing bench is worth 8.15 from the start and the shelf 1.80. The robot should walk past the shelf's 2 points. With 0.30 the bench is worth 0.08 and the shelf 0.18. Now parking the parcel is the <em>correct</em> answer to the question you asked.</p>
+        <p>This is worth remembering when a learning system looks short-sighted. It may have learned perfectly. Somebody set it to care only about the next step or two.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a low discount is good for<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A patient learner has to connect an action now with a result far away, which takes more tries. A lower discount makes learning quicker and steadier because only nearby results count. The price is that far-away rewards disappear.</p>
+        <p>There is no correct value to look up. Count how many moves separate a decision from its result, and check that the discount leaves something at that distance. Multiply it out: 0.95 to the power of 20 is 0.36, and 0.80 to the power of 20 is 0.01.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · write the spec</span>
+      <h2>Six lines for Skerry's robot</h2>
+      <span class="tag demo">★ 22 min · everyone</span>
+    </div>
+    <p class="lede">Everything the robot will learn from in session 4 fits on one card. Fill it in line by line. The slider answers the only line that needs arithmetic.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 324" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six labelled boxes feed one specification: state is which tile, actions are the four moves, one in ten moves slips, reward is 10 at the bench, 2 at the shelf and minus 5 at the fragile stack, a run ends at the bench, the shelf or 60 moves, and the discount is 0.95.">
+        <defs>
+          <filter id="s3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="53" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s3dH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s3dL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s3dS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s3dB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s3dV { font: 800 18px Inter, sans-serif; fill: #662C05; }
+          .s3dN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s3dM { font: 600 11.5px Inter, sans-serif; fill: #241A14; }
+        </style>
+        <g filter="url(#s3dSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="300" y="44" width="280" height="236" rx="10" transform="rotate(-0.4 440 162)" fill="#FFFFFF"/>
+        <rect x="40" y="56" width="200" height="54" rx="8" transform="rotate(0.6 140 83)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M244 83H292" marker-end="url(#s3dAr)"/>
+        <rect x="40" y="136" width="200" height="54" rx="8" transform="rotate(-0.6 140 163)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M244 163H292" marker-end="url(#s3dAr)"/>
+        <rect x="640" y="56" width="200" height="54" rx="8" transform="rotate(-0.6 740 83)" fill="#8DDDEC" stroke="#085868"/>
+        <path d="M636 83H588" marker-end="url(#s3dAr)"/>
+        <rect x="640" y="136" width="200" height="54" rx="8" transform="rotate(0.6 740 163)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M636 163H588" marker-end="url(#s3dAr)"/>
+        <rect x="640" y="216" width="200" height="54" rx="8" transform="rotate(-0.5 740 243)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M636 243H588" marker-end="url(#s3dAr)"/>
+        <rect x="40" y="216" width="200" height="54" rx="8" transform="rotate(0.5 140 243)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M244 243H292" marker-end="url(#s3dAr)"/>
+        </g>
+        <text class="s3dH" x="40" y="28">SIX LINES THAT DEFINE THE PROBLEM</text>
+        <text class="s3dV" x="440" y="78" text-anchor="middle">The spec</text>
+        <text class="s3dL" x="54" y="79">STATE</text>
+        <text class="s3dS" x="54" y="98">what must differ?</text>
+        <text class="s3dL" x="54" y="159">ACTIONS</text>
+        <text class="s3dS" x="54" y="178">what can it do?</text>
+        <text class="s3dL" x="654" y="79">REWARD</text>
+        <text class="s3dB" x="654" y="98">what do you want?</text>
+        <text class="s3dL" x="654" y="159">END OF A RUN</text>
+        <text class="s3dS" x="654" y="178">when does it stop?</text>
+        <text class="s3dL" x="654" y="239">DISCOUNT</text>
+        <text class="s3dS" x="654" y="258">how patient?</text>
+        <text class="s3dL" x="54" y="239">WHAT IS UNSURE</text>
+        <text class="s3dS" x="54" y="258">what is not in control?</text>
+        <text class="s3dM" x="440" y="112" text-anchor="middle">which tile</text>
+        <text class="s3dM" x="440" y="139" text-anchor="middle">up, right, down, left</text>
+        <text class="s3dM" x="440" y="166" text-anchor="middle">1 in 10 wheel slips</text>
+        <text class="s3dM" x="440" y="193" text-anchor="middle">10 bench, 2 shelf, -5 fragile</text>
+        <text class="s3dM" x="440" y="220" text-anchor="middle">bench, shelf or 60 moves</text>
+        <text class="s3dM" x="440" y="247" text-anchor="middle">0.95</text>
+        <text class="s3dN" x="40" y="308">Change any one line and you have changed the problem. The reward line does the most damage when it is wrong.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - six short lines, and the learner sees nothing else</figcaption>
+    </figure>
+
+    <div id="rlg-return"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>State and actions.</strong> Write what the robot is told, then try to break it: name two situations that look the same in your state and need different actions. If you find a pair, add what separates them.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · the break test</span>state:       which tile (18 tiles where it can choose)
+actions:     up, right, down, left
+break test:  same tile, but ______________________ needs another action
+so add:      ______________________   (or: nothing found)</div>
+      </div>
+      <div class="step">
+        <p><strong>Rewards.</strong> Write the result you want first, and only then the numbers. For every number ask: could the robot collect this again and again without ever delivering?</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · the reward line (constructed Skerry example)</span>want:            the parcel on the packing bench
+packing bench:   +10, ends the run      again and again? no, the run ends
+overflow shelf:   +2, ends the run      again and again? no, the run ends
+fragile stack:    -5, run goes on       again and again? it would not want to
+any other move:    0</div>
+      </div>
+      <div class="step">
+        <p><strong>Discount.</strong> Move the slider until the robot changes its mind. The two places are worth the same at 0.45, where each is worth about 0.41. Above that it prefers the bench.</p>
+      </div>
+      <div class="step">
+        <p><strong>Check it in Python.</strong> The same sum in six lines. The list holds the points for each move, and the first move is not discounted.</p>
+        <div class="prompt-box good"><span class="label">★ Step 3 · discount.py, with its real output</span>def value(points, discount):
+    return sum(p * discount ** k for k, p in enumerate(points))
+
+shelf = [0, 0, 2]            # 3 moves, 2 points on the last
+bench = [0, 0, 0, 0, 10]     # 5 moves, 10 points on the last
+for g in (0.95, 0.6, 0.45, 0.3):
+    print(g, round(value(shelf, g), 2), round(value(bench, g), 2))
+
+# 0.95 1.8 8.15
+# 0.6 0.72 1.3
+# 0.45 0.41 0.41
+# 0.3 0.18 0.08</div>
+      </div>
+      <div class="step">
+        <p><strong>Say what is unsure, and when a run ends.</strong> One move in ten, a wheel slips and the robot goes sideways instead. Because of that, the same action in the same tile does not always lead to the same place, and one bad result is not proof of a bad action.</p>
+      </div>
+      <div class="step">
+        <p><strong>File page 3 of Skerry's learning plan.</strong></p>
+        <div class="prompt-box good"><span class="label">★ Step 4 · the six-line spec (constructed Skerry example)</span>state:       tile on the floor
+actions:     up, right, down, left
+unsure:      1 move in 10 slips sideways
+reward:      bench +10, overflow shelf +2, fragile stack -5
+run ends:    bench, shelf, or 60 moves
+discount:    0.95, because the bench is 5 moves away</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Write the six lines</strong> for a process you know: a queue, a phone menu, a delivery round.</li>
+      <li><strong>Run the break test</strong> on your state with a colleague who does the job. Give them two minutes to find a pair of situations it confuses.</li>
+      <li><strong>Find the crossing point</strong> for a different floor: a 3-point shelf 2 moves away and a 12-point bench 8 moves away. Change the lists in the Python.</li>
+      <li><strong>Look at one bonus scheme</strong> you know. Which part pays for a result, and which part pays for a method?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A robot does well with the door open and badly with it closed. Its state is only the tile it is on. What will more training do?</p>
+      <button class="qopt" type="button">A · Fix it slowly</button>
+      <button class="qopt" type="button">B · Nothing useful: an open and a closed door look identical to the robot, so the state needs one more fact</button>
+      <button class="qopt" type="button">C · Make it memorise the door</button>
+      <button class="qopt" type="button">D · Fix it if the learning rate is higher</button>
+      <p class="qwhy">The state cannot separate two situations that need different actions. Training averages them into one compromise.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · With a discount of 0.30 the robot parks every parcel on the overflow shelf. Has it learned badly?</p>
+      <button class="qopt" type="button">A · Yes, it is stuck</button>
+      <button class="qopt" type="button">B · Yes, it needs more runs</button>
+      <button class="qopt" type="button">C · It cannot be said without the curve</button>
+      <button class="qopt" type="button">D · No: at 0.30 the shelf is worth 0.18 and the bench 0.08 from the start, so parking is the right answer to the question it was given</button>
+      <p class="qwhy">The learner did what the spec asked. Change the discount, not the training.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Why do Sutton and Barto advise against rewarding a chess program for taking pieces?</p>
+      <button class="qopt" type="button">A · The program may find a way to take pieces and still lose, because the reward described a method instead of the goal</button>
+      <button class="qopt" type="button">B · Pieces are hard to count</button>
+      <button class="qopt" type="button">C · It makes training slower</button>
+      <button class="qopt" type="button">D · The reward would be too large</button>
+      <p class="qwhy">A reward says what you want. Paying for a step on the way invites the learner to collect the step and skip the goal.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">States and the Markov property, reward as the goal, runs, and the discount</span><span class="note"><a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton and Barto, Reinforcement Learning, 2nd edition (2018) ↗</a>, chapter 3, pages 47 to 58, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Extra rewards for steps along the way can change the behaviour</span><span class="note"><a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton and Barto, Reinforcement Learning, 2nd edition (2018) ↗</a>, section 17.4, pages 469 and 470, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Every discounted value on this page</span><span class="note">Arithmetic you can check by hand, also run in Python</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Skerry floor, its points and the 1 in 10 slip</span><span class="note">Constructed Skerry example</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Neural networks in place of a table</span><span class="note">Left to <a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning ↗</a></span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>State</b><span>Everything the learner is told when it chooses. Two situations that need different actions must look different.</span></div>
+      <div class="cheat-item"><b>Action</b><span>One of the things it can do next. Four on this floor.</span></div>
+      <div class="cheat-item"><b>Reward</b><span>The only message about your goal that reaches the learner. Say what, not how.</span></div>
+      <div class="cheat-item"><b>Discount</b><span>Multiply once per wait. 10 points, 4 waits: 8.15 at 0.95, and 0.08 at 0.30.</span></div>
+      <div class="cheat-item"><b>Can it be collected again?</b><span>Ask this of every reward that does not end the run.</span></div>
+      <div class="cheat-item"><b>The six-line spec</b><span>State, actions, what is unsure, reward, when a run ends, discount.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The spec is written. Session 4 hands it to a robot that knows nothing, not even that walls exist, and lets it try. You will watch 72 numbers fill in, check one of them by hand, and find out what happens to a robot that is never allowed to try anything new.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 3 of 6 · learn-reinforcement-learning-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="02-a-simple-bandit.html">← Prev: A simple bandit</a> &nbsp;·&nbsp; <a href="04-q-learning-on-the-grid.html">Next: Q-learning on the grid →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/rlg-live.js?v=2"></script>
+<script src="../assets/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. Published results with how each was measured, nine reasons real systems are harder than a bench, the bill for learning, and a seven-question checklist for your own cases.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Where it pays off, and where it does not - learn reinforcement learning with phoebe">
+<meta property="og:description" content="Session 6 of 6. One clear yes, one not yet. What the published evidence supports, and a checklist that sends most problems to something simpler.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/courses/06-where-it-pays-off.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Where it pays off, and where it does not - learn reinforcement learning with phoebe">
+<meta name="twitter:description" content="Session 6 of 6. The evidence, the bill, and a seven-question checklist. Skerry gets one yes and one no.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 6 · Where it pays off, and where it does not - learn reinforcement learning with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-reinforcement-learning-with-phoebe</a> / Session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Reinforcement Learning with Phoebe · Session 6 of 6</div>
+    <h1>Where it <span class="accent">pays off</span>, and where it does not</h1>
+    <p class="sub">Skerry has two proposals on the table. One lets the app learn which offer to show. The other lets the floor robot learn its route. Both would work in a demonstration. Tonight you look at what has paid off in published cases, what the bench has been hiding, and what the learning would cost, and then you sign a decision for each. They do not come out the same.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Advanced</span>
+      <span class="chip audience">Leaders, product, operations</span>
+      <span class="chip audience">No code needed</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Evidence, limits, the bill</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the decision memo</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Sessions 1 to 5 answered the first half of the question, what trying can teach, and showed how it goes wrong. This one is about the second half: <strong>is it worth it here?</strong> The running case closes tonight. Everything Skerry has written so far, the trying card, the offer plan, the spec, the training record and the reward review, goes into one signed page (constructed Skerry example).</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A way to read a success story that starts with how it was measured. A list of what real systems have that the bench does not. A checklist of seven questions with seven possible answers, only two of which are full reinforcement learning. And the last page of Skerry's learning plan: a decision memo with a yes, a not yet, and the condition that would change it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers published results</span>
+      <h2>Where it has paid, and how anyone knows</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Success stories travel without their measurements. Here are four that are often used to argue for learning by trying, with the two columns that usually go missing: how it was measured, and what the authors call the method.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 324" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four published results. Yahoo 2010: 12.5 percent more clicks, measured by replay of logged visits. Google cooling 2016: up to 40 percent less cooling energy, company blog. Google cooling 2018: about 12 then 30 percent over nine months, company blog. Two buildings 2022: 9 and 13 percent less energy, live A/B tests of about three months.">
+        <defs>
+          <filter id="s6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="97" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s6aH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s6aL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s6aS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s6aB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s6aN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s6aSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="42" width="800" height="52" rx="8" transform="rotate(0.12 440 68)" fill="#FCF5F0" stroke="#D8CDC5"/>
+        <rect x="40" y="104" width="800" height="52" rx="8" transform="rotate(-0.12 440 130)" fill="#FFFFFF" stroke="#D8CDC5"/>
+        <rect x="40" y="166" width="800" height="52" rx="8" transform="rotate(0.1 440 192)" fill="#FCF5F0" stroke="#D8CDC5"/>
+        <rect x="40" y="228" width="800" height="52" rx="8" transform="rotate(-0.1 440 254)" fill="#EBF9FC" stroke="#085868"/>
+        </g>
+        <text class="s6aH" x="40" y="28">WHERE</text>
+        <text class="s6aH" x="250" y="28">WHAT WAS REPORTED</text>
+        <text class="s6aH" x="470" y="28">HOW IT WAS MEASURED</text>
+        <text class="s6aH" x="690" y="28">WHAT IT CALLS ITSELF</text>
+        <text class="s6aL" x="54" y="64">Yahoo front page, 2010</text>
+        <text class="s6aS" x="54" y="82">choose a story</text>
+        <text class="s6aL" x="250" y="73">12.5% more clicks</text>
+        <text class="s6aS" x="470" y="73">replay of logged visits</text>
+        <text class="s6aS" x="690" y="73">bandit</text>
+        <text class="s6aL" x="54" y="126">Google cooling, 2016</text>
+        <text class="s6aS" x="54" y="144">choose settings</text>
+        <text class="s6aL" x="250" y="135">up to 40% less cooling energy</text>
+        <text class="s6aS" x="470" y="135">company blog, on and off</text>
+        <text class="s6aS" x="690" y="135">called machine learning</text>
+        <text class="s6aL" x="54" y="188">Google cooling, 2018</text>
+        <text class="s6aS" x="54" y="206">software in control</text>
+        <text class="s6aL" x="250" y="197">about 12%, then 30%</text>
+        <text class="s6aS" x="470" y="197">company blog, nine months</text>
+        <text class="s6aS" x="690" y="197">called machine learning</text>
+        <text class="s6aL" x="54" y="250">Two buildings, 2022</text>
+        <text class="s6aS" x="54" y="268">chiller settings</text>
+        <text class="s6aL" x="250" y="259">9% and 13% less energy</text>
+        <text class="s6aS" x="470" y="259">live A/B tests, about 3 months</text>
+        <text class="s6aB" x="690" y="259">reinforcement learning</text>
+        <text class="s6aN" x="40" y="308">Read the third column first. Four results, four very different strengths of evidence.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - only one row is a live, controlled test that calls itself reinforcement learning</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Cooling a building is a good fit<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Look at why. The result can be measured. Choices come up every few minutes. Settings can be kept inside safe limits. And there is money in a few percent. In 2022 Luo and colleagues reported live A/B tests at two sites, about three months each, against the controllers already in place, with <strong>9% and 13%</strong> less energy used. They call it reinforcement learning and spend much of the paper on what was hard.</p>
+        <p>The two Google notes are the ones people quote. The first, from 2016, reports up to 40% less energy used for cooling. The second, from 2018, describes software that adjusts the cooling every five minutes, with savings that grew from about 12% to about 30% over nine months. Neither note uses the words reinforcement learning. They describe networks trained on past data to predict the effect of settings.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Choosing what to show is the other good fit<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Offers, headlines, layouts: many choices a day, quick results, and a bad one costs little. That is why the bandit in session 2 is by far the most common way a business meets these ideas. The Yahoo result fits here, with the caution from that session: it was measured by replaying logged visits.</p>
+        <p>Choosing from thousands of items for each person is a different problem with its own methods, and it belongs to <a href="https://phoebefu6.github.io/learn-recommendation-with-phoebe/">Recommendation ↗</a>. Working out which advert deserves credit for a sale belongs to <a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">Marketing Attribution ↗</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Safety first, savings second.</strong> The 2018 cooling note lists eight safety mechanisms. The software estimates how confident it is and drops actions it is unsure of. Every action is checked against limits set by the operators, twice, in two different places. The operators can take over at any time. In a business case, that list is the project. The learning algorithm is a small part of it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the challenges of real systems</span>
+      <h2>What the bench has been hiding</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The floor in session 4 was chosen so that a learning robot could succeed on it. Each line in the figure is a favour the bench did you.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five differences between the bench and real life: 600 runs in under a second against one day of tries per day, free crashes against costly ones, 18 visible tiles against missing sensors, a fixed floor against change, one reward against several goals.">
+        <defs>
+          <filter id="s6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="101" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6bH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s6bL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s6bN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s6bSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="40" width="310" height="36" rx="6" transform="rotate(0.3 195 58)" fill="#EBF9FC" stroke="#085868"/>
+        <path d="M356 58H470" stroke-dasharray="5 5" marker-end="url(#s6bAr)"/>
+        <rect x="480" y="40" width="360" height="36" rx="6" transform="rotate(-0.2 660 58)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="40" y="86" width="310" height="36" rx="6" transform="rotate(-0.3 195 104)" fill="#EBF9FC" stroke="#085868"/>
+        <path d="M356 104H470" stroke-dasharray="5 5" marker-end="url(#s6bAr)"/>
+        <rect x="480" y="86" width="360" height="36" rx="6" transform="rotate(0.3 660 104)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="40" y="132" width="310" height="36" rx="6" transform="rotate(0.2 195 150)" fill="#EBF9FC" stroke="#085868"/>
+        <path d="M356 150H470" stroke-dasharray="5 5" marker-end="url(#s6bAr)"/>
+        <rect x="480" y="132" width="360" height="36" rx="6" transform="rotate(-0.3 660 150)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="40" y="178" width="310" height="36" rx="6" transform="rotate(-0.2 195 196)" fill="#EBF9FC" stroke="#085868"/>
+        <path d="M356 196H470" stroke-dasharray="5 5" marker-end="url(#s6bAr)"/>
+        <rect x="480" y="178" width="360" height="36" rx="6" transform="rotate(0.2 660 196)" fill="#FCF5F0" stroke="#883B07"/>
+        <rect x="40" y="224" width="310" height="36" rx="6" transform="rotate(0.3 195 242)" fill="#EBF9FC" stroke="#085868"/>
+        <path d="M356 242H470" stroke-dasharray="5 5" marker-end="url(#s6bAr)"/>
+        <rect x="480" y="224" width="360" height="36" rx="6" transform="rotate(-0.2 660 242)" fill="#FCF5F0" stroke="#883B07"/>
+        </g>
+        <text class="s6bH" x="40" y="28">ON THE BENCH</text>
+        <text class="s6bH" x="480" y="28">IN A REAL BUILDING OR SHOP</text>
+        <text class="s6bL" x="56" y="63">600 runs in under a second</text>
+        <text class="s6bL" x="496" y="63">one day of tries per day</text>
+        <text class="s6bL" x="56" y="109">a crash costs nothing</text>
+        <text class="s6bL" x="496" y="109">a crash costs a stack, or a person</text>
+        <text class="s6bL" x="56" y="155">18 tiles, all visible</text>
+        <text class="s6bL" x="496" y="155">sensors missing, drifting, late</text>
+        <text class="s6bL" x="56" y="201">the floor never changes</text>
+        <text class="s6bL" x="496" y="201">seasons, prices and people change</text>
+        <text class="s6bL" x="56" y="247">one clear reward</text>
+        <text class="s6bL" x="496" y="247">several goals that pull apart</text>
+        <text class="s6bN" x="40" y="296">Each dashed arrow is a piece of work. Somebody has to do it before a result on the left means anything on the right.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the bench is easy in five ways that reality is not</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Nine challenges, in plain words<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Dulac-Arnold, Mankowitz and Hester listed nine in 2019. You often have to <strong>learn from old logs</strong> before you may try anything. You get <strong>few tries</strong>. There are <strong>many settings and readings</strong> at once. There are <strong>limits that must never be broken</strong>. You <strong>cannot see everything</strong>, and things drift.</p>
+        <p>The reward is <strong>unclear or has several parts</strong>. The people who run the system want <strong>an explanation</strong>. Decisions have to be made <strong>in time</strong>. And results arrive <strong>late</strong>, sometimes by an unknown amount. The authors add that most real systems do not come with a good simulator.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>How many tries is that in real life?<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The bench needed 600 runs for this small floor; with 100 only 5 of 30 robots learned the route, with 300 it was 21. If a real robot did one trip every five minutes for eight hours a day, 600 trips would take a little over six working days. For 18 tiles.</p>
+        <p>The 2022 cooling study collected about 300 samples a day. That is the usual situation: tries arrive at the speed of the world, not at the speed of the computer. Any plan should state how many tries a day there are, and divide.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Learning from logs has a gap in it<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Old records show what happened after the choices people made. They say nothing about choices nobody made. A robot that learns only from logs can be sure about the usual route and wildly wrong about everything else. Yahoo's replay worked because some visitors had been shown stories at random on purpose. If you may want to learn from your logs one day, a small random share now is what makes that possible.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers cost against benefit</span>
+      <h2>The bill comes before the benefit</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">On Skerry's floor a person can write down the route in ten minutes: right three times, up twice, and turn back after a slip. The written route delivers from the first parcel. The learner pays for every lesson first.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 314" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cumulative parcels delivered. A written route delivers from the first run and reaches 600. The learning robot of seed 7 falls behind in the first 180 runs and ends at 524, 76 parcels behind.">
+        <defs>
+          <filter id="s6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="103" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .s6cH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s6cS { font: 400 11px Inter, sans-serif; fill: #69594F; }
+          .s6cB { font: 800 11px Inter, sans-serif; fill: #085868; }
+          .s6cA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s6cN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+          .s6cX { font: 800 18px Inter, sans-serif; fill: #991B1B; }
+        </style>
+        <g filter="url(#s6cSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M90 42V250H740"/>
+        <path d="M90 250 L710 52" stroke="#085868" stroke-width="3"/>
+        <path d="M90 250 L121 248 L152 247 L183 242 L214 233 L245 225 L276 216 L307 206 L338 196 L369 186 L400 176 L431 166 L462 156 L493 146 L524 136 L555 127 L586 117 L617 107 L648 97 L679 87 L710 77" stroke="#883B07" stroke-width="3"/>
+        <path d="M718 53V76" stroke="#991B1B"/>
+        <path d="M276 250V191" stroke="#D8CDC5" stroke-dasharray="4 5"/>
+        </g>
+        <text class="s6cH" x="40" y="28">PARCELS DELIVERED SO FAR</text>
+        <text class="s6cB" x="349" y="117" text-anchor="end">a written route, from run 1</text>
+        <text class="s6cA" x="383" y="206.6">the robot that learns, seed 7</text>
+        <text class="s6cX" x="760" y="70.54">76</text>
+        <text class="s6cS" x="790" y="62.54">parcels</text>
+        <text class="s6cS" x="790" y="77.54">behind</text>
+        <text class="s6cS" x="90" y="270">run 1</text>
+        <text class="s6cS" x="276" y="270" text-anchor="middle">run 180</text>
+        <text class="s6cS" x="710" y="270" text-anchor="middle">run 600</text>
+        <text class="s6cN" x="40" y="298">The gap opens in the first 180 runs and never closes. On average over 30 seeds it is 55 parcels, plus 70 stacks hit.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - on a floor that never changes, learning only catches up with what you could have written</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>When does the bill pay for itself?<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The learner of seed 7 ends 76 parcels behind the written route. After that the two are equally good, so it never catches up. <strong>On a fixed floor with a known answer, learning by trying is a cost with no return.</strong></p>
+        <p>Three things change that. <strong>Nobody can write the answer down</strong>, because there are too many situations. <strong>The answer moves</strong>, so a written one goes stale. <strong>Better is worth a lot</strong>, so a few percent over a good rule pays for months of learning. Cooling a data centre has all three. Skerry's floor has none, yet.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What belongs in the budget<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <strong>The tries:</strong> how many, at what cost each, paid by whom. <strong>The simulator:</strong> building one, and checking it against the real thing. <strong>The guard rails:</strong> limits, a person who can take over, and a fallback that always works. <strong>The baseline:</strong> a decent written rule, running alongside, so the gain can be measured. <strong>The upkeep:</strong> things change, and so must the policy.
+        <p>The algorithm is missing from this list on purpose. On this floor it is one line of arithmetic.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>A fair test in one sentence.</strong> Ask for the result against a sensible written rule, not against doing nothing and not against choosing at random. If there is no written rule yet, write one first. Often the project ends there, happily.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · the decision memo</span>
+      <h2>Seven questions, five cases, two signatures</h2>
+      <span class="tag demo">★ 22 min · leaders, product, operations</span>
+    </div>
+    <p class="lede">The checklist below is a set of fixed rules, not a measurement. Its value is that everyone in the room answers the same questions in the same order.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 386" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A decision sequence. Nothing chosen: prediction model. Answers already written: learn from examples. Cannot measure soon: fix measurement. Not thousands of choices: written rule. Choices do not chain: a bandit if tries are cheap. Otherwise reinforcement learning, in a checked simulator first or a small bounded trial.">
+        <defs>
+          <filter id="s6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="107" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="s6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#241A14" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .s6dH { font: 800 12px Inter, sans-serif; fill: #241A14; }
+          .s6dL { font: 600 12px Inter, sans-serif; fill: #241A14; }
+          .s6dA { font: 700 11px Inter, sans-serif; fill: #883B07; }
+          .s6dN { font: 400 12px Inter, sans-serif; fill: #69594F; }
+        </style>
+        <g filter="url(#s6dSk)" fill="none" stroke="#241A14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="42" width="330" height="36" rx="8" transform="rotate(0.2 205 60)" fill="#FFFFFF"/>
+        <path d="M374 60H508" marker-end="url(#s6dAr)"/>
+        <rect x="518" y="42" width="322" height="36" rx="8" transform="rotate(-0.2 679 60)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M80 81V90"/>
+        <rect x="40" y="92" width="330" height="36" rx="8" transform="rotate(-0.2 205 110)" fill="#FFFFFF"/>
+        <path d="M374 110H508" marker-end="url(#s6dAr)"/>
+        <rect x="518" y="92" width="322" height="36" rx="8" transform="rotate(0.2 679 110)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M80 131V140"/>
+        <rect x="40" y="142" width="330" height="36" rx="8" transform="rotate(0.2 205 160)" fill="#FFFFFF"/>
+        <path d="M374 160H508" marker-end="url(#s6dAr)"/>
+        <rect x="518" y="142" width="322" height="36" rx="8" transform="rotate(-0.2 679 160)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M80 181V190"/>
+        <rect x="40" y="192" width="330" height="36" rx="8" transform="rotate(-0.2 205 210)" fill="#FFFFFF"/>
+        <path d="M374 210H508" marker-end="url(#s6dAr)"/>
+        <rect x="518" y="192" width="322" height="36" rx="8" transform="rotate(0.2 679 210)" fill="#FCF5F0" stroke="#883B07"/>
+        <path d="M80 231V240"/>
+        <rect x="40" y="242" width="330" height="36" rx="8" transform="rotate(0.2 205 260)" fill="#FFFFFF"/>
+        <path d="M374 260H508" marker-end="url(#s6dAr)"/>
+        <rect x="518" y="242" width="322" height="36" rx="8" transform="rotate(-0.2 679 260)" fill="#8DDDEC" stroke="#085868"/>
+        <path d="M80 281V300" marker-end="url(#s6dAr)"/>
+        <rect x="40" y="304" width="800" height="40" rx="8" fill="#EFCBB3" stroke="#883B07"/>
+        </g>
+        <text class="s6dH" x="40" y="28">ASK IN THIS ORDER, STOP AT THE FIRST EXIT</text>
+        <text class="s6dL" x="56" y="65">1 · Is something being chosen?</text>
+        <text class="s6dA" x="440" y="54" text-anchor="middle">no</text>
+        <text class="s6dL" x="534" y="65">a prediction model</text>
+        <text class="s6dL" x="56" y="115">2 · Are the right answers already written?</text>
+        <text class="s6dA" x="440" y="104" text-anchor="middle">yes</text>
+        <text class="s6dL" x="534" y="115">learn from examples</text>
+        <text class="s6dL" x="56" y="165">3 · Can you measure the result soon?</text>
+        <text class="s6dA" x="440" y="154" text-anchor="middle">no</text>
+        <text class="s6dL" x="534" y="165">fix the measurement</text>
+        <text class="s6dL" x="56" y="215">4 · Thousands of choices?</text>
+        <text class="s6dA" x="440" y="204" text-anchor="middle">no</text>
+        <text class="s6dL" x="534" y="215">a written rule</text>
+        <text class="s6dL" x="56" y="265">5 · Does one choice set up the next?</text>
+        <text class="s6dA" x="440" y="254" text-anchor="middle">no</text>
+        <text class="s6dL" x="534" y="265">a bandit, if tries are cheap</text>
+        <text class="s6dL" x="56" y="329">Still here: reinforcement learning. In a checked simulator first, or a small bounded trial if mistakes are cheap.</text>
+        <text class="s6dN" x="40" y="370">Five exits before the last box. That is about the right proportion.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - most problems leave before the last box, and that is good news</figcaption>
+    </figure>
+
+    <div id="rlg-fit"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Press Homepage offer.</strong> Something is chosen, results come within the visit, there are thousands of choices, a wrong one is cheap, and visitors are separate. The answer is a simple bandit. Now untick <em>a wrong try is cheap</em> and see the answer change to a written rule.</p>
+      </div>
+      <div class="step">
+        <p><strong>Press Skerry's floor robot.</strong> Choices chain and there is a simulator, so the checklist says: reinforcement learning in the simulator first. The checklist describes what <em>could</em> work. Part 3 asks whether it is <em>needed</em>, and for a fixed floor the written route wins. Keep both answers.</p>
+      </div>
+      <div class="step">
+        <p><strong>Press Machine room cooling, then try a case of your own.</strong> Cooling comes out as a written rule, because a bad try is not cheap when machines can overheat. Now tick <em>a wrong try is cheap</em>, which is what hard limits and an instant fallback are for, and it becomes a small bounded trial. That is the order the 2018 note describes: safety made the learning possible. Notice how often the answer is something simpler. Of the 128 possible sets of answers, 3 lead to reinforcement learning and 2 to a bandit. That count describes the rules and not the world, and still the order of the questions is worth copying.</p>
+        <div class="prompt-box good"><span class="label">★ Step 1 · my own case</span>the choice being made:            ______________________
+who already knows a good answer:  ______________________
+how we would measure it:          ______________________
+tries per day:                    ____
+cost of one bad try:              ____   paid by: __________
+the checklist says:               ______________________
+the simplest thing to beat:       ______________________</div>
+      </div>
+      <div class="step">
+        <p><strong>Sign the memo.</strong> Every decision needs the condition that would reverse it. Without one, <em>not yet</em> quietly becomes <em>never</em>, and <em>yes</em> becomes <em>always</em>.</p>
+        <div class="prompt-box good"><span class="label">★ Step 2 · Skerry's decision memo (constructed example)</span>OFFERS IN THE APP: YES, a bandit
+  method:      Thompson sampling, four offers
+  bill:        about 30 orders lost per 4,000 visitors in simulation, against 150
+  guard rail:  at least 5% of visitors on every offer; price changes excluded
+  baseline:    the even split, kept for one week in ten
+  stop if:     orders per visitor fall below the even split two weeks running
+
+FLOOR ROBOT: NOT YET, use the written route
+  why:         one fixed floor, the answer fits on a card
+  bill avoided: about 55 undelivered parcels and 70 stacks hit
+  reverse if:  the floor is rearranged monthly, or robots begin to share it
+  then:        simulator first, checked against 50 real trips, reward review signed
+
+signed by:     ____________   someone who can take over: ____________</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the memo to someone who was not here.</strong> If they can tell you why one is a yes and the other is not, it is finished. If they ask why Skerry is not using AI on the robot, show them the figure in Part 3.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before you call it finished</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Write a decision memo</strong> for one real case, including the condition that would reverse it.</li>
+      <li><strong>Take one vendor claim</strong> about a system that learns by itself. Find out how it was measured, against what, and what the authors call the method.</li>
+      <li><strong>Count your tries.</strong> For one process, work out the choices per day and how long 600 of them would take.</li>
+      <li><strong>Write the baseline first.</strong> Spend an hour on the best written rule you can think of. Use it for a month.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">1 · A slide says a data centre cut cooling energy by 40% with reinforcement learning, citing the 2016 note. What should you check first?</p>
+      <button class="qopt" type="button">A · What the note says: up to 40%, from a company blog, describing networks trained on past data, without using the words reinforcement learning</button>
+      <button class="qopt" type="button">B · Whether your own building is larger</button>
+      <button class="qopt" type="button">C · Which computer was used</button>
+      <button class="qopt" type="button">D · Nothing, the number is published</button>
+      <p class="qwhy">A better source for this argument is the 2022 study: live tests at two sites, 9% and 13%, and it names the method.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">2 · Why does Skerry's floor robot get a <em>not yet</em>?</p>
+      <button class="qopt" type="button">A · Q-learning cannot learn the route</button>
+      <button class="qopt" type="button">B · The simulator is broken</button>
+      <button class="qopt" type="button">C · A written route delivers from the first parcel, and the learner ends up equally good after paying for every lesson</button>
+      <button class="qopt" type="button">D · Robots are never a good fit</button>
+      <p class="qwhy">The method works, as session 4 showed. On a fixed floor there is nothing left for it to win.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · A process allows 10 tries a day and a bad try upsets a customer. The bench needed 600 runs. What does that suggest?</p>
+      <button class="qopt" type="button">A · Start at once, so that learning begins sooner</button>
+      <button class="qopt" type="button">B · A written rule or an experiment: 600 tries would take 60 days, with customers paying for the lessons</button>
+      <button class="qopt" type="button">C · Raise the learning rate to 1</button>
+      <button class="qopt" type="button">D · Use a larger reward</button>
+      <p class="qwhy">Divide the tries you need by the tries you get, and ask who pays for the bad ones.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Live A/B tests at two sites, 9% and 13%, and about 300 samples a day</span><span class="note"><a href="https://arxiv.org/abs/2211.07357">Luo et al., Controlling Commercial Cooling Systems Using Reinforcement Learning (2022) ↗</a>, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Up to 40% less cooling energy (2016), and direct control with eight safety mechanisms (2018)</span><span class="note"><a href="https://deepmind.google/discover/blog/deepmind-ai-reduces-google-data-centre-cooling-bill-by-40/">Evans and Gao, DeepMind (2016) ↗</a> and <a href="https://deepmind.google/discover/blog/safety-first-ai-for-autonomous-data-centre-cooling-and-industrial-control/">Gamble and Gao, DeepMind (2018) ↗</a>, both read at source. Company reports, not independent studies</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The nine challenges and the lack of good simulators</span><span class="note"><a href="https://arxiv.org/abs/1904.12901">Dulac-Arnold, Mankowitz and Hester, Challenges of Real-World Reinforcement Learning (2019) ↗</a>, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">12.5% more clicks, measured by replay</span><span class="note"><a href="https://arxiv.org/abs/1003.0146">Li, Chu, Langford and Schapire (2010) ↗</a>, read at source</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The 524, 55 and 70, the runs needed, and the count of 128 answer sets</span><span class="note">Computed in your browser from a constructed floor, and matched value by value by a separate Python program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The seven questions and their order</span><span class="note">A teaching checklist written for these sessions, not a published instrument</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Skerry's memo, limits and thresholds</span><span class="note">Constructed Skerry example</span></div>
+    </div>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Read how it was measured</b><span>Live test, replay, or company blog. Then read the number.</span></div>
+      <div class="cheat-item"><b>Good fits</b><span>Measurable, frequent, cheap to get wrong, inside hard limits. Offers and cooling.</span></div>
+      <div class="cheat-item"><b>Count the tries</b><span>Tries needed divided by tries per day. Then ask who pays for the bad ones.</span></div>
+      <div class="cheat-item"><b>Beat a written rule</b><span>Not doing nothing, and not choosing at random.</span></div>
+      <div class="cheat-item"><b>Most cases exit early</b><span>Prediction, examples, better measurement, a written rule or a bandit.</span></div>
+      <div class="cheat-item"><b>The reversing condition</b><span>Every yes and every not yet needs the fact that would change it.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">What next</span>
+    <p>That closes the question. Learn by trying when nobody can write the answer down, results come quickly, and a wrong try is cheap or simulated. The trying costs whatever goes wrong while it learns, so put that number on the first page. If you want a system that thinks before it acts, by predicting what would happen, continue with <a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a>. If you want a verdict you can defend, go to <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Experimentation ↗</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 6 of 6 · learn-reinforcement-learning-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="05-when-the-reward-teaches-the-wrong-thing.html">← Prev: When the reward teaches the wrong thing</a> &nbsp;·&nbsp; <a href="../index.html">Course home →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/rlg-live.js?v=2"></script>
+<script src="../assets/app.js?v=2"></script>
+</body>
+</html>

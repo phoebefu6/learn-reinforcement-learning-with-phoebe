@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Six sessions on reinforcement learning: when a system should learn by trying, and what the trying costs. Bandits for offers, states and rewards, real Q-learning in your browser, a reward that teaches the wrong thing, and where it pays off. Free, by Phoebe Fu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Learn Reinforcement Learning with Phoebe">
+<meta property="og:description" content="When should a system learn by trying, and what does the trying cost? Train a warehouse robot in your browser, switch off its trying, and watch a friendly bonus ruin it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn Reinforcement Learning with Phoebe">
+<meta name="twitter:description" content="72 values, one update rule, 600 practice runs, all computed in your browser.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-reinforcement-learning-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Reinforcement Learning with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg,#fff,var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+
+  .not-this { border: 1px solid var(--hairline); border-left: 4px solid var(--clay); border-radius: var(--radius); background: #fff; padding: 1.1rem 1.3rem; margin-top: 1.2rem; }
+  .not-this h3 { font-size: .95rem; font-weight: 800; margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Data Science</div>
+    <h1>Learn <span class="accent">Reinforcement Learning</span> with Phoebe</h1>
+    <p class="sub">Some systems cannot be shown the right answer. They have to choose, see what happens, and get better. Six sessions make that visible on one small warehouse floor: you do the trying yourself, share visitors between four offers, train a robot in your browser, and then break it with a friendly bonus. One question runs through all six: when should a system learn by trying, and what does the trying cost?</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="6">6</b><span>sessions</span></div>
+      <div class="stat"><b data-count="72">72</b><span>values the robot learns</span></div>
+      <div class="stat"><b data-count="600">600</b><span>practice runs per training</span></div>
+      <div class="stat"><b data-count="30">30</b><span>robots per comparison</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions 🎯 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· from a first try to a signed decision</span></h2>
+      <p class="plede">The running case is <strong>Skerry</strong>, a constructed parcel warehouse. Its app could learn which offer to show, and its floor robot could learn its route. Each session adds one page to <strong>Skerry's learning plan</strong>, and the last page gives the two proposals different answers.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/01-try-or-use-what-you-know.html" style="--diff:#34D399">
+        <span class="cicon">🧭</span>
+        <span class="cnum">Session 1 · foundations</span>
+        <h3>Try, or use what you know</h3>
+        <p>Trying has a price. You are the learner: 20 parcels, 3 corridors, and a curve that shows why never trying and trying forever both lose. Build-along: Skerry's trying card.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/02-a-simple-bandit.html" style="--diff:#FBBF24">
+        <span class="cicon">⚖️</span>
+        <span class="cnum">Session 2 · core</span>
+        <h3>A simple bandit for offers and layouts</h3>
+        <p>Four offers, 4,000 visitors, five ways to share them. Regret, epsilon-greedy, UCB and Thompson sampling, and the case where the choice of method hardly matters.</p>
+        <span class="meta"><span class="pill">100 launches per method</span></span>
+      </a>
+      <a class="course-card" href="courses/03-states-actions-and-rewards.html" style="--diff:#FBBF24">
+        <span class="cicon">🗒️</span>
+        <span class="cnum">Session 3 · core</span>
+        <h3>States, actions and rewards</h3>
+        <p>What the robot must be told, what a reward should say, and how a discount decides between 2 points nearby and 10 points far away. Build-along: the six-line spec.</p>
+        <span class="meta"><span class="pill">spec + discount slider</span></span>
+      </a>
+      <a class="course-card" href="courses/04-q-learning-on-the-grid.html" style="--diff:#FB923C">
+        <span class="cicon">🤖</span>
+        <span class="cnum">Session 4 · bench night</span>
+        <h3>Q-learning on the grid</h3>
+        <p>Real Q-learning in your browser. Watch 72 values fill in, step one update and check it by hand, then switch off trying and see the robot settle for the wrong shelf.</p>
+        <span class="meta"><span class="pill amber">★ the bench</span></span>
+      </a>
+      <a class="course-card" href="courses/05-when-the-reward-teaches-the-wrong-thing.html" style="--diff:#FB923C">
+        <span class="cicon">🔁</span>
+        <span class="cnum">Session 5 · applied</span>
+        <h3>When the reward teaches the wrong thing</h3>
+        <p>One friendly bonus and the points climb from 20 to 60 while deliveries fall to zero. Why circling wins, how to predict it with two sums, and which repairs hold.</p>
+        <span class="meta"><span class="pill">five rewards compared</span></span>
+      </a>
+      <a class="course-card" href="courses/06-where-it-pays-off.html" style="--diff:#F87171">
+        <span class="cicon">📝</span>
+        <span class="cnum">Session 6 · advanced</span>
+        <h3>Where it pays off in a business, and where it does not</h3>
+        <p>Four published results with how each was measured, nine challenges of real systems, and a seven-question checklist. Skerry signs one yes and one not yet.</p>
+        <span class="meta"><span class="pill amber">🔒 signed decision memo</span></span>
+      </a>
+    </div>
+
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>foundations</span>
+      <span><i style="background:#FBBF24"></i>core</span>
+      <span><i style="background:#FB923C"></i>applied</span>
+      <span><i style="background:#F87171"></i>advanced</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Six stamps means you can say when trying is worth it, choose a simple method for offers, write a six-line spec, check a learning update by hand, spot a reward that will backfire, and sign a decision with its bill on it. Stamps live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="not-this">
+      <h3>What this is not, so you land in the right place 🧭</h3>
+      <div style="overflow-x:auto"><table class="clean">
+        <tr><th>If your question is</th><th>Go here instead</th></tr>
+        <tr><td>How does a system plan inside a model of the world it has learned?</td><td><a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a></td></tr>
+        <tr><td>How do I run an A/B test and trust its result?</td><td><a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Experimentation ↗</a></td></tr>
+        <tr><td>How do I rank a large catalogue for each person?</td><td><a href="https://phoebefu6.github.io/learn-recommendation-with-phoebe/">Recommendation ↗</a></td></tr>
+        <tr><td>How are neural networks built and trained?</td><td><a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning ↗</a></td></tr>
+        <tr><td>Which advert deserves credit for a sale?</td><td><a href="https://phoebefu6.github.io/learn-marketing-attribution-with-phoebe/">Marketing Attribution ↗</a></td></tr>
+        <tr><td><strong>Somebody proposes a system that learns by itself, and I want to know how that works, how it fails and whether we need it.</strong></td><td><strong>you are in the right place</strong></td></tr>
+      </table></div>
+      <p style="margin-top:.7rem;font-size:.86rem;color:var(--muted)"><strong>Learning by trying, without a map.</strong> The robot here keeps a table of values and no model of the floor. Everything is small enough to check by hand, and nothing needs installing.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Three doors into the same habit: before a system learns by trying, ask who pays for the tries.</p>
+      <div class="path"><b>🧑‍💼 I have to approve or refuse this</b>
+        <a class="pstep" href="courses/01-try-or-use-what-you-know.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-when-the-reward-teaches-the-wrong-thing.html">5</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-where-it-pays-off.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">the price of trying, how rewards backfire, the memo</span>
+      </div>
+      <div class="path"><b>🛍️ I choose offers, pages or layouts</b>
+        <a class="pstep" href="courses/01-try-or-use-what-you-know.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/02-a-simple-bandit.html">2</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-where-it-pays-off.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">trying, the bandit, the decision</span>
+      </div>
+      <div class="path"><b>🎯 I want to understand all of it</b>
+        <a class="pstep" href="courses/01-try-or-use-what-you-know.html">1</a><span class="parr">→</span>
+        <a class="pstep" href="courses/02-a-simple-bandit.html">2</a><span class="parr">→</span>
+        <a class="pstep" href="courses/03-states-actions-and-rewards.html">3</a><span class="parr">→</span>
+        <a class="pstep" href="courses/04-q-learning-on-the-grid.html">4</a><span class="parr">→</span>
+        <a class="pstep" href="courses/05-when-the-reward-teaches-the-wrong-thing.html">5</a><span class="parr">→</span>
+        <a class="pstep" href="courses/06-where-it-pays-off.html">6</a>
+        <span style="font-size:.82rem;color:var(--muted)">from a first try to a robot you trained yourself</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is honest here 🧾</h2>
+      <p class="plede">The learning is real and the warehouse is not. Here is which is which.</p>
+    </div>
+    <div style="overflow-x:auto"><table class="clean">
+      <tr><th>Claim</th><th>Status</th></tr>
+        <tr><td>Every value, arrow, curve, delivery count and orders-lost figure</td><td><strong>Really computed</strong> in your browser, and matched value by value by a separate Python program</td></tr>
+        <tr><td>Skerry, its floor, its points, its offers and their order rates</td><td><strong>Constructed,</strong> and labelled where they appear</td></tr>
+        <tr><td>The numbers for each preset</td><td><strong>True for this floor.</strong> A different floor would give different ones. The reasons behind them carry over, the percentages do not</td></tr>
+        <tr><td>The random draws</td><td><strong>Seeded,</strong> so your numbers match the page. Comparisons are repeated with 30 seeds or 100 launches</td></tr>
+        <tr><td>Published results from companies and researchers</td><td><strong>Linked,</strong> with how each one was measured. A company blog is called a company blog</td></tr>
+        <tr><td>How much to explore</td><td><strong>Open.</strong> The standard textbook calls the dilemma unresolved, and so do these pages</td></tr>
+    </table></div>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">All six sessions at a glance - hover a session to spotlight its ideas, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-reinforcement-learning-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-world-models-with-phoebe/">World Models ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Experimentation ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-recommendation-with-phoebe/">Recommendation ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "Reinforcement\nLearning",
+  "centerColor": "#662C05",
+  "sessions": [
+    {
+      "label": "Try, or use what\nyou know",
+      "href": "courses/01-try-or-use-what-you-know.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Trying or using",
+          "href": "courses/01-try-or-use-what-you-know.html"
+        },
+        {
+          "label": "No answer to copy",
+          "href": "courses/01-try-or-use-what-you-know.html"
+        },
+        {
+          "label": "Three sizes of trying",
+          "href": "courses/01-try-or-use-what-you-know.html"
+        }
+      ]
+    },
+    {
+      "label": "A simple\nbandit",
+      "href": "courses/02-a-simple-bandit.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Regret",
+          "href": "courses/02-a-simple-bandit.html"
+        },
+        {
+          "label": "Three rules for choosing",
+          "href": "courses/02-a-simple-bandit.html"
+        },
+        {
+          "label": "Verdicts go stale",
+          "href": "courses/02-a-simple-bandit.html"
+        }
+      ]
+    },
+    {
+      "label": "States, actions\nand rewards",
+      "href": "courses/03-states-actions-and-rewards.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "A state that is enough",
+          "href": "courses/03-states-actions-and-rewards.html"
+        },
+        {
+          "label": "Say what, not how",
+          "href": "courses/03-states-actions-and-rewards.html"
+        },
+        {
+          "label": "Later is worth less",
+          "href": "courses/03-states-actions-and-rewards.html"
+        }
+      ]
+    },
+    {
+      "label": "Q-learning on\nthe grid",
+      "href": "courses/04-q-learning-on-the-grid.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "One update, by hand",
+          "href": "courses/04-q-learning-on-the-grid.html"
+        },
+        {
+          "label": "Value walks backwards",
+          "href": "courses/04-q-learning-on-the-grid.html"
+        },
+        {
+          "label": "The bill for trying",
+          "href": "courses/04-q-learning-on-the-grid.html"
+        }
+      ]
+    },
+    {
+      "label": "When the reward\nteaches wrong",
+      "href": "courses/05-when-the-reward-teaches-the-wrong-thing.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Points up, parcels down",
+          "href": "courses/05-when-the-reward-teaches-the-wrong-thing.html"
+        },
+        {
+          "label": "Why the circle wins",
+          "href": "courses/05-when-the-reward-teaches-the-wrong-thing.html"
+        },
+        {
+          "label": "Four repairs",
+          "href": "courses/05-when-the-reward-teaches-the-wrong-thing.html"
+        }
+      ]
+    },
+    {
+      "label": "Where it\npays off",
+      "href": "courses/06-where-it-pays-off.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "How it was measured",
+          "href": "courses/06-where-it-pays-off.html"
+        },
+        {
+          "label": "What the bench hides",
+          "href": "courses/06-where-it-pays-off.html"
+        },
+        {
+          "label": "The decision memo",
+          "href": "courses/06-where-it-pays-off.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/mindmap.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>
